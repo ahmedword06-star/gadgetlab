@@ -1,6 +1,6 @@
 /* GadgetLab service worker: app-shell cache, network-first page.
    Never caches Apps Script / API POSTs. */
-var CACHE = "gadgetlab-v1";
+var CACHE = "gadgetlab-v2";
 var SHELL = ["./", "./index.html", "./manifest.webmanifest", "./icon-192.png", "./icon-512.png",
   "./img/hero.webp", "./img/robot.webp", "./img/plant.webp", "./img/weather.webp"];
 

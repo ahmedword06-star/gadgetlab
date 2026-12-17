@@ -136,6 +136,20 @@ ol.steps{margin:0;padding-inline-start:22px}
 ol.steps li{margin:8px 0}
 .tbl{overflow-x:auto}
 </style>
+<style>
+.finalimg{width:100%;border-radius:14px;border:1px solid var(--line);display:block;background:#f6f1e7}
+.finalbar{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
+.fbtn{border:1px solid var(--line);background:var(--card2);border-radius:999px;padding:8px 16px;cursor:pointer;font-size:14px;font-weight:600}
+.fbtn:hover{border-color:var(--ac)}
+.fbtn[disabled]{opacity:.55;cursor:wait}
+.fload{display:grid;place-items:center;min-height:260px;border:1px dashed var(--line);border-radius:14px;background:var(--card);color:var(--mut);text-align:center;padding:20px}
+.spin{width:38px;height:38px;border-radius:50%;border:4px solid var(--line);border-top-color:var(--ac);animation:glspin 1s linear infinite;margin:0 auto 12px}
+@keyframes glspin{to{transform:rotate(360deg)}}
+.compchips{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+.compchip{display:inline-flex;align-items:center;gap:7px;border:1px solid var(--line);background:var(--card);border-radius:999px;padding:5px 12px;font-size:13px}
+.compchip i{width:11px;height:11px;border-radius:50%;display:inline-block;flex:0 0 auto}
+</style>
+      <div class="pane" id="p-final"></div>
       <div class="pane" id="p-parts"></div>
       <div class="pane" id="p-wiring"></div>
       <div class="pane" id="p-board"></div>
@@ -169,22 +183,22 @@ try{lang=localStorage.getItem("gl-lang")||"ar"}catch(e){}
 var UI={
 ar:{title:"صف جهازك",sub:"وش تشتري، توصيل البريدبورد، البورد، الكود والعلبة.",ph:"مثال: سيارة روبوت بعجلتين تبتعد عن أي عائق أمامها",go:"سوّ لي المشروع",busy:"جاري التجهيز…",ex:"أو ابدأ من فكرة جاهزة",
  cats:{all:"الكل",robots:"روبوتات",home:"المنزل",wear:"أجهزة قابلة للارتداء",games:"ألعاب",learn:"تعلّم الأساسيات",models:"مجسمات وهندسة"},
- tabs:{parts:"المشتريات",wiring:"التوصيل",board:"البورد",code:"الكود",case:"العلبة 3D"},
+ tabs:{final:"الشكل النهائي",parts:"المشتريات",wiring:"التوصيل",board:"البورد",code:"الكود",case:"العلبة 3D"},
  diff:"الصعوبة",time:"الوقت",cost:"التكلفة التقريبية",total:"المجموع التقريبي",qty:"الكمية",from:"من",to:"إلى",note:"ملاحظة",steps:"خطوات التركيب",
  why:"ليش هذا البورد؟",alt:"بدائل",copy:"نسخ",copied:"تم النسخ ✓",scad:"كود OpenSCAD للطباعة",holes:"الفتحات",mm:"مم",wall:"سماكة الجدار",tips:"نصائح",
  hint:"اسحب لتدوير المجسم",proj:"مشاريعي",offl:"افتح أي مشروع جاهز من الأسفل: المشتريات والتوصيل والكود والمجسم 3D.",ready:"مجسمات جاهزة",load:["أحلل فكرتك…","أختار القطع والبورد…","أكتب الكود…","أصمم العلبة…"],
  err:"ما قدرت أجهز المشروع. جرّب مرة ثانية أو بسّط الوصف.",nosample:"هذه الميزة تحتاج تفتح الصفحة من تطبيق كلود.",
  disc:"المشروع مولّد بالذكاء الاصطناعي: راجع الجهد والتوصيلات وأرقام الأرجل في ورقة بيانات كل قطعة قبل التشغيل. الأسعار تقريبية.",
- faceN:{front:"أمام",back:"خلف",left:"يسار",right:"يمين",top:"أعلى",bottom:"أسفل"},lvl:{easy:"سهل",medium:"متوسط",hard:"صعب"},none:"لا توجد بيانات"},
+ finalLoad:"أرسم الشكل النهائي للجهاز مع القطع المركبة فيه…",finalRegen:"صورة جديدة",finalDl:"تنزيل الصورة",finalNote:"الشكل النهائي المتوقع للجهاز بعد التركيب، والقطع مركبة في أماكنها. صورة توضيحية مولّدة، الشكل الفعلي قد يختلف شوي.",finalFail:"ما قدرت أولّد الصورة الحين، هذا مجسم توضيحي للجهاز والقطع المركبة فيه:",finalComps:"القطع المركبة فيه",faceN:{front:"أمام",back:"خلف",left:"يسار",right:"يمين",top:"أعلى",bottom:"أسفل"},lvl:{easy:"سهل",medium:"متوسط",hard:"صعب"},none:"لا توجد بيانات"},
 en:{title:"Describe a gadget",sub:"What to buy, the breadboard build, the board, the code and the case.",ph:"e.g. a two-wheel robot car that turns away from obstacles",go:"Build my project",busy:"Working…",ex:"Or start from an idea",
  cats:{all:"All",robots:"Robots",home:"Home",wear:"Wearables",games:"Games",learn:"Learning basics",models:"Models & engineering"},
- tabs:{parts:"Parts",wiring:"Wiring",board:"Board",code:"Code",case:"3D case"},
+ tabs:{final:"Final look",parts:"Parts",wiring:"Wiring",board:"Board",code:"Code",case:"3D case"},
  diff:"Difficulty",time:"Time",cost:"Approx. cost",total:"Approx. total",qty:"Qty",from:"From",to:"To",note:"Note",steps:"Build steps",
  why:"Why this board?",alt:"Alternatives",copy:"Copy",copied:"Copied ✓",scad:"OpenSCAD code for printing",holes:"Openings",mm:"mm",wall:"Wall",tips:"Tips",
  hint:"Drag to rotate",proj:"My projects",offl:"Open any ready-made project below: parts, wiring, code and 3D model.",ready:"Ready-made models",load:["Reading your idea…","Picking parts and board…","Writing the code…","Designing the case…"],
  err:"Couldn't build the project. Try again or simplify the description.",nosample:"This needs the page to be opened from the Claude app.",
  disc:"AI-generated project: check voltages, wiring and pin numbers against each part's datasheet before powering up. Prices are approximate.",
- faceN:{front:"Front",back:"Back",left:"Left",right:"Right",top:"Top",bottom:"Bottom"},lvl:{easy:"Easy",medium:"Medium",hard:"Hard"},none:"No data"}
+ finalLoad:"Drawing the finished gadget with its components mounted…",finalRegen:"New image",finalDl:"Download image",finalNote:"Expected final look after assembly, components mounted in place. AI illustration; the real build may differ slightly.",finalFail:"Couldn't generate the image now — here is an assembled 3D preview with components in place:",finalComps:"Mounted components",faceN:{front:"Front",back:"Back",left:"Left",right:"Right",top:"Top",bottom:"Bottom"},lvl:{easy:"Easy",medium:"Medium",hard:"Hard"},none:"No data"}
 };
 var EX=[
  {c:"robots",ar:"سيارة روبوت بعجلتين تبتعد عن العوائق",en:"Two-wheel robot car that avoids obstacles"},
@@ -295,8 +309,9 @@ async function generate(){
 }
 
 /* ---------- rendering ---------- */
-var TABS=["parts","wiring","board","code","case"], curTab="parts";
+var TABS=["final","parts","wiring","board","code","case"], curTab="final";
 function render(d,keepTab){
+  if(!keepTab)curTab="final";
   var u=t();
   $("out").style.display="block";
   $("oTitle").textContent=str(d.title);$("oSum").textContent=str(d.summary);
@@ -311,14 +326,148 @@ function render(d,keepTab){
     var b=el("button","tab",u.tabs[k]);b.type="button";b.setAttribute("role","tab");b.setAttribute("aria-selected",String(k===curTab));
     b.onclick=function(){curTab=k;showTab()};tabs.appendChild(b);
   });
-  drawParts(d);drawWiring(d);drawBoard(d);drawCode(d);drawCase(d);
+  drawFinal(d);drawParts(d);drawWiring(d);drawBoard(d);drawCode(d);drawCase(d);
   showTab();
 }
 function showTab(){
   TABS.forEach(function(k){$("p-"+k).classList.toggle("on",k===curTab)});
   Array.prototype.forEach.call($("tabs").children,function(b,i){b.setAttribute("aria-selected",String(TABS[i]===curTab))});
   if(curTab==="case")startThree();
+  if(curTab==="final")ensureFinal();
 }
+
+/* ---------- final look: assembled gadget image ---------- */
+var finalState={key:"",img:"",busy:false,failed:false};
+function compList(d){
+  var out=[],seen={};
+  function add(n){n=str(n).trim();if(n&&!seen[n.toLowerCase()]){seen[n.toLowerCase()]=1;out.push(n)}}
+  if(d.board)add(d.board.name);
+  arr(d.parts).forEach(function(x){add(x.name)});
+  return out.slice(0,10);
+}
+function finalKey(d){return "gl-final-"+str(d.title).slice(0,80)}
+function buildImagePrompt(d){
+  var s=caseSpec(d),comps=compList(d);
+  return "Clean product photograph of the finished, fully assembled DIY electronics gadget: "+str(d.title)+". "+str(d.summary)+
+  " Show the complete device shape in its enclosure (about "+s.w+"x"+s.d+"x"+s.h+" mm) with ALL main components visibly mounted in their correct places on/in it: "+comps.join(", ")+
+  ". Board, sensors, motors, screen, buttons, LEDs and battery must appear installed and wired neatly, not as loose parts beside it."+
+  " Add small clean English labels with thin leader lines pointing to each main component (label text only, e.g. the component names above). No other text, no logo, no watermark, no people, no hands."+
+  " Three-quarter studio view on a plain warm cream background, soft shadow, photorealistic, tidy maker product shot.";
+}
+function drawFinal(d){
+  var p=$("p-final");p.textContent="";var u=t();
+  var key=finalKey(d);
+  if(finalState.key!==key){finalState={key:key,img:"",busy:false,failed:false};
+    try{finalState.img=localStorage.getItem(key)||""}catch(e){}}
+  var box=el("div");box.id="finalBox";p.appendChild(box);
+  var bar=el("div","finalbar");
+  var rb=el("button","fbtn",u.finalRegen);rb.type="button";rb.id="finalRegen";
+  rb.onclick=function(){generateFinal(true)};bar.appendChild(rb);
+  var db=el("button","fbtn",u.finalDl);db.type="button";db.id="finalDl";
+  db.onclick=function(){if(!finalState.img)return;var a=document.createElement("a");a.href=finalState.img;a.download="gadgetlab-final.png";document.body.appendChild(a);a.click();a.remove()};
+  bar.appendChild(db);p.appendChild(bar);
+  p.appendChild(el("div","mut",u.finalNote));
+  var comps=compList(d);
+  if(comps.length){
+    p.appendChild(el("h4",null,u.finalComps));
+    var chips=el("div","compchips");
+    comps.forEach(function(c,i){var ch=el("span","compchip");var dot=el("i");dot.style.background=COMP_COLORS[i%COMP_COLORS.length];ch.appendChild(dot);ch.appendChild(document.createTextNode(c));chips.appendChild(ch)});
+    p.appendChild(chips);
+  }
+  paintFinal();
+}
+var COMP_COLORS=["#1e8a4c","#2d6fdb","#e5484d","#f2b705","#7b5ea7","#0e9594","#e07a2f","#39424d","#d64570","#5b8c2a"];
+function paintFinal(){
+  var box=$("finalBox");if(!box||!cur)return;var u=t();box.textContent="";
+  var rb=$("finalRegen"),db=$("finalDl");
+  if(rb)rb.disabled=finalState.busy;
+  if(db)db.disabled=!finalState.img;
+  if(finalState.img){
+    var im=document.createElement("img");im.className="finalimg";im.src=finalState.img;im.alt=str(cur.title);box.appendChild(im);return;
+  }
+  if(finalState.failed){
+    box.appendChild(el("div","mut",u.finalFail));
+    var st=el("div","stage");st.id="finalStage";st.style.marginTop="10px";
+    st.appendChild(el("div","hint",u.hint));box.appendChild(st);
+    startFinalThree(st);return;
+  }
+  var ld=el("div","fload");var inner=el("div");inner.appendChild(el("div","spin"));
+  inner.appendChild(el("div",null,finalState.busy?u.finalLoad:u.finalLoad));ld.appendChild(inner);box.appendChild(ld);
+}
+function ensureFinal(){
+  if(!cur||finalState.img||finalState.busy||finalState.failed)return;
+  generateFinal(false);
+}
+async function generateFinal(force){
+  if(!cur||finalState.busy)return;
+  if(finalState.img&&!force){paintFinal();return}
+  finalState.busy=true;finalState.failed=false;paintFinal();
+  try{
+    var r=await fetch("https://script.google.com/macros/s/AKfycbwXk8cb-_K2_icE5dQfAg4wqGwIV8mI0Map0B7CnVBru46BW2bfYKwK1dEO26gpq7d25Q/exec",{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({action:"gadgetImage",prompt:buildImagePrompt(cur)})});
+    var d=await r.json();
+    if(!d||!d.ok||!d.image)throw new Error(d&&d.error==="rate"?"rate":"bad");
+    finalState.img=String(d.image).indexOf("data:")===0?d.image:("data:"+(d.mime||"image/png")+";base64,"+d.image);
+    try{localStorage.setItem(finalState.key,finalState.img)}catch(e){}
+  }catch(e){finalState.failed=true}
+  finalState.busy=false;paintFinal();
+}
+/* assembled three.js fallback: enclosure + mounted components */
+function buildAssembled(d){
+  var s=caseSpec(d),g=new THREE.Group();
+  var W=Math.max(s.w,60),D=Math.max(s.d,45),H=Math.max(s.h,25);
+  var body=bx(W,H,D,0xe8dcc3,0,0,0);g.add(body);
+  g.add(new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(W,H,D)),new THREE.LineBasicMaterial({color:0x9a6b1f})));
+  g.add(bx(W*.92,3,D*.92,0xcbb27f,0,H/2+1,0)); /* lid */
+  var comps=compList(d),n=Math.max(comps.length,1);
+  comps.forEach(function(name,i){
+    var col=parseInt(COMP_COLORS[i%COMP_COLORS.length].slice(1),16);
+    var cols=Math.ceil(Math.sqrt(n)),row=Math.floor(i/cols),colI=i%cols;
+    var x=(cols===1?0:(colI/(cols-1)-.5)*W*.72);
+    var z=(Math.ceil(n/cols)===1?0:(row/(Math.ceil(n/cols)-1)-.5)*D*.6);
+    var low=name.toLowerCase(),m;
+    if(/wheel|motor|servo|محرك|عجل/.test(low)){m=cy(Math.min(W,D)*.16,7,0x15181c,x,-H/2+4,D/2+3,Math.PI/2,0)}
+    else if(/oled|lcd|screen|display|شاش/.test(low)){m=bx(W*.42,3,D*.34,0x0b1a22,x,H/2+4,z,glow(0x0a3a4a))}
+    else if(/led|ضوء/.test(low)){m=sp(4.5,col,x,H/2+7,z)}
+    else if(/button|زر/.test(low)){m=cy(6,5,col,x,H/2+5,z,0,0)}
+    else if(/sensor|hc-sr04|dht|حساس|مستشعر/.test(low)){m=bx(16,9,5,col,x,H*.15,D/2+3)}
+    else if(/battery|18650|lipo|بطار/.test(low)){m=cy(7,26,col,x,H/2+8,z,0,Math.PI/2)}
+    else if(/arduino|esp32|pico|xiao|board|بورد/.test(low)){m=bx(W*.5,2.5,D*.42,0x1e8a4c,x,H/2+3.5,z)}
+    else{m=bx(15,8,11,col,x,H/2+6,z)}
+    g.add(m);
+  });
+  /* holes on front face */
+  s.holes.forEach(function(h){
+    if(h.side!=="front")return;
+    var m=new THREE.Mesh(new THREE.CircleGeometry(h.dia/2,24),new THREE.MeshBasicMaterial({color:0x2e2118,side:THREE.DoubleSide}));
+    m.position.set(h.x,h.y,D/2+.4);g.add(m);
+  });
+  return g;
+}
+var finalThree=null;
+function startFinalThree(st){
+  if(!st||!cur||typeof THREE==="undefined")return;
+  if(finalThree&&finalThree.host===st)return;
+  var renderer;try{renderer=new THREE.WebGLRenderer({antialias:true,alpha:true,preserveDrawingBuffer:true})}catch(e){return}
+  renderer.setPixelRatio(Math.min(devicePixelRatio||1,2));
+  st.insertBefore(renderer.domElement,st.firstChild);
+  var scene=new THREE.Scene(),cam=new THREE.PerspectiveCamera(38,1,1,3000);
+  scene.add(new THREE.AmbientLight(0xffffff,.75));
+  var dl=new THREE.DirectionalLight(0xffffff,.9);dl.position.set(140,220,180);scene.add(dl);
+  var g=buildAssembled(cur);g.rotation.set(.5,-.65,0);scene.add(g);
+  var bs=new THREE.Box3().setFromObject(g).getBoundingSphere(new THREE.Sphere());
+  cam.position.set(bs.center.x,bs.center.y,bs.center.z+bs.radius*2.8);cam.lookAt(bs.center);
+  function resize(){var w=st.clientWidth||300,h=st.clientHeight||300;renderer.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()}
+  var drag=false,lx=0,ly=0,auto=true;
+  st.addEventListener("pointerdown",function(ev){drag=true;auto=false;lx=ev.clientX;ly=ev.clientY;try{st.setPointerCapture(ev.pointerId)}catch(e){}});
+  st.addEventListener("pointermove",function(ev){if(!drag)return;g.rotation.y+=(ev.clientX-lx)*.01;g.rotation.x=clamp(g.rotation.x+(ev.clientY-ly)*.01,-1.5,1.5);lx=ev.clientX;ly=ev.clientY});
+  var up=function(){drag=false};st.addEventListener("pointerup",up);st.addEventListener("pointercancel",up);
+  var reduce=window.matchMedia&&matchMedia("(prefers-reduced-motion:reduce)").matches;
+  (function loop(){if(!st.isConnected)return;if(st.clientWidth>0){if(auto&&!reduce)g.rotation.y+=.004;renderer.render(scene,cam)}requestAnimationFrame(loop)})();
+  finalThree={host:st};resize();addEventListener("resize",resize);
+  /* let download button save the 3D preview when no AI image */
+  setTimeout(function(){try{if(!finalState.img)finalState.img=renderer.domElement.toDataURL("image/png");var db=$("finalDl");if(db)db.disabled=false}catch(e){}},600);
+}
+
 function drawParts(d){
   var p=$("p-parts");p.textContent="";var c=el("div","card");var tot=0,list=arr(d.parts);
   if(!list.length)c.appendChild(el("div","mut",t().none));
@@ -413,7 +562,7 @@ function drawCase(d){
   }
   if(s.notes){var n=el("div","card");n.appendChild(el("p",null,s.notes));p.appendChild(n)}
   var sc=el("div","card");codeBlock(sc,u.scad,scadFor(s));p.appendChild(sc);
-  three=null;
+  three=null;finalThree=null;
 }
 function startThree(){
   var st=$("stage");if(!st||!cur||typeof THREE==="undefined")return;

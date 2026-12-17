@@ -189,7 +189,13 @@ var EX=[
  {c:"games",ar:"نرد إلكتروني بشاشة",en:"Electronic dice with display"},
  {c:"learn",ar:"وميض LED عند الضغط على زر",en:"Blink an LED with a button"},
  {c:"models",ar:"مجسم توربين رياح يضيء LED",en:"Wind turbine model that lights an LED"},
- {c:"models",ar:"مجسم جسر يقيس الحمل بمستشعر وزن",en:"Bridge model with load sensor"}
+ {c:"models",ar:"مجسم جسر يقيس الحمل بمستشعر وزن",en:"Bridge model with load sensor"},
+ {c:"home",ar:"إنذار باب يصفّر عند فتحه",en:"Door alarm that beeps when opened"},
+ {c:"wear",ar:"سوار يعدّ الخطوات ويهتز كل ساعة",en:"Step-counting bracelet with hourly buzz"},
+ {c:"games",ar:"لعبة ذاكرة الألوان سايمون",en:"Simon colour memory game"},
+ {c:"learn",ar:"التحكم بسطوع LED بمقاومة متغيرة",en:"Control LED brightness with a potentiometer"},
+ {c:"learn",ar:"تشغيل نغمات بالبازر",en:"Play tones with a buzzer"},
+ {c:"models",ar:"مجسم رافعة بمحركين",en:"Crane model with two motors"}
 ];
 var curCat="all", cur=null, busy=false, sample=null, three=null;
 function t(){return UI[lang]}
@@ -212,7 +218,7 @@ function drawCats(){
   var box=$("cats");box.textContent="";
   Object.keys(t().cats).forEach(function(k){
     var b=el("button","cat",t().cats[k]);b.type="button";b.setAttribute("aria-pressed",String(k===curCat));
-    b.onclick=function(){curCat=k;drawCats();drawEx()};box.appendChild(b);
+    b.onclick=function(){curCat=k;drawCats();drawEx();drawReady()};box.appendChild(b);
   });
 }
 function drawEx(){
@@ -516,7 +522,87 @@ var READY=[
  steps:[B("اطبع الشفرات والبرج بحسب أبعاد العلبة.","Print blades and tower."),B("ثبّت المحرك أعلى البرج والشفرات على محوره.","Mount the motor on top and the blades on its shaft."),B("لحم القنطرة والمكثف والـ LED.","Solder the rectifier, capacitor and LED."),B("انفخ بمروحة أو سشوار على الحرارة المنخفضة وراقب الجهد.","Use a desk fan and watch the voltage.")],
  code:{language:"cpp",text:"void setup() {\n  Serial.begin(9600);\n}\n\nvoid loop() {\n  int raw = analogRead(A0);\n  float volts = raw * 5.0 / 1023.0 * 2.0;  // x2: 10k/10k divider\n  Serial.print(\"Voltage: \");\n  Serial.print(volts, 2);\n  Serial.println(\" V\");\n  delay(500);\n}"},
  case:{w:100,d:100,h:25,wall:2.4,holes:[{side:"top",x:0,y:0,dia:8,label:B("قاعدة العمود","Pole socket")},{side:"front",x:25,y:0,dia:5,label:"LED"},{side:"back",x:0,y:0,dia:11,label:"USB"}],notes:B("قاعدة ثقيلة وعريضة تثبّت البرج.","A wide, heavy base to steady the tower.")},
- tips:[B("اجعل الشفرات متساوية الوزن لتجنب الاهتزاز.","Keep the blades equal in weight to avoid wobble.")]}
+ tips:[B("اجعل الشفرات متساوية الوزن لتجنب الاهتزاز.","Keep the blades equal in weight to avoid wobble.")]},
+{id:"arm",cat:"robots",model:"line",title:B("ذراع روبوتية بثلاث مفاصل","3-joint robot arm"),summary:B("ثلاثة محركات سيرفو تحرك قاعدة وكتف وكوع، تتحكم فيها بمقاومات متغيرة.","Three servos move base, shoulder and elbow, controlled by potentiometers."),difficulty:"medium",hours:5,
+ board:{name:"Arduino Uno R3",why:B("مناسب لهذا المشروع وسهل البدء به.","Suits this project and is easy to start with."),alternatives:["Arduino Nano"]},
+ parts:[{name:"Arduino Uno R3",qty:1,price_usd:8,note:""},{name:"SG90 servo",qty:3,price_usd:2,note:""},{name:"10k potentiometer",qty:3,price_usd:0.5,note:""},{name:"5V 2A supply",qty:1,price_usd:4,note:""},{name:"3D-printed arm links",qty:1,price_usd:3,note:""}],
+ wiring:[{from:"Servo signals",to:"Arduino D3 / D5 / D6",note:""},{from:"Servo VCC",to:"External 5V +",note:""},{from:"Servo GND",to:"External GND + Arduino GND",note:""},{from:"Potentiometers",to:"Arduino A0 / A1 / A2",note:""}],
+ steps:[B("اطبع وصلات الذراع وثبّت السيرفو.","Print the links and mount the servos."),B("وصّل السيرفو بمصدر ٥ فولت خارجي.","Power servos from an external 5V supply."),B("وصّل المقاومات المتغيرة.","Wire the potentiometers."),B("ارفع الكود وحرّك كل مقاومة.","Upload and turn each knob.")],
+ code:{language:"cpp",text:"void loop(){}\n// map analogRead(A0..A2) to servo angles 0..180 with Servo library"},
+ case:{w:80,d:55,h:30,wall:2,holes:[{side:"back",x:0,y:0,dia:11,label:"USB"}],notes:B("قاعدة عريضة تثبّت الذراع.","قاعدة عريضة تثبّت الذراع.")},
+ tips:[B("جرّب على البريدبورد قبل التثبيت النهائي.","Prototype on a breadboard before final assembly.")]},
+{id:"door",cat:"home",model:"thermo",title:B("إنذار باب مغناطيسي","Magnetic door alarm"),summary:B("حساس مغناطيسي على الباب، إذا انفتح يصفّر البازر ويضيء LED.","A magnetic reed switch on the door; opening it beeps a buzzer and lights an LED."),difficulty:"easy",hours:2,
+ board:{name:"Arduino Nano",why:B("مناسب لهذا المشروع وسهل البدء به.","Suits this project and is easy to start with."),alternatives:["Arduino Nano"]},
+ parts:[{name:"Arduino Nano",qty:1,price_usd:5,note:""},{name:"Reed switch + magnet",qty:1,price_usd:1,note:""},{name:"Active buzzer",qty:1,price_usd:1,note:""},{name:"Red LED + 220 ohm",qty:1,price_usd:0.2,note:""},{name:"9V battery + clip",qty:1,price_usd:3,note:""}],
+ wiring:[{from:"Reed switch",to:"Arduino D2 and GND",note:""},{from:"Buzzer +",to:"Arduino D3",note:""},{from:"LED",to:"Arduino D4 via 220 ohm",note:""}],
+ steps:[B("ثبّت الحساس على الإطار والمغناطيس على الباب.","Fix switch on frame, magnet on door."),B("وصّل البازر والـ LED.","Wire buzzer and LED."),B("ارفع الكود وافتح الباب للتجربة.","Upload and open the door to test.")],
+ code:{language:"cpp",text:"void loop(){ if(digitalRead(2)==HIGH){ digitalWrite(3,HIGH); digitalWrite(4,HIGH);} else { digitalWrite(3,LOW); digitalWrite(4,LOW);} }"},
+ case:{w:80,d:55,h:30,wall:2,holes:[{side:"back",x:0,y:0,dia:11,label:"USB"}],notes:B("علبة صغيرة جنب إطار الباب.","علبة صغيرة جنب إطار الباب.")},
+ tips:[B("جرّب على البريدبورد قبل التثبيت النهائي.","Prototype on a breadboard before final assembly.")]},
+{id:"watch",cat:"wear",model:"ring",title:B("ساعة صغيرة بالخطوات","Mini step watch"),summary:B("شاشة OLED تعرض الوقت وعدد الخطوات من حساس حركة.","OLED shows time and step count from a motion sensor."),difficulty:"medium",hours:4,
+ board:{name:"Seeed XIAO ESP32-C3",why:B("مناسب لهذا المشروع وسهل البدء به.","Suits this project and is easy to start with."),alternatives:["Arduino Nano"]},
+ parts:[{name:"Seeed XIAO ESP32-C3",qty:1,price_usd:7,note:""},{name:"SSD1306 OLED 0.96",qty:1,price_usd:4,note:""},{name:"MPU6050 IMU",qty:1,price_usd:3,note:""},{name:"3.7V 400mAh LiPo",qty:1,price_usd:5,note:""},{name:"Watch strap",qty:1,price_usd:2,note:""}],
+ wiring:[{from:"OLED SDA/SCL",to:"XIAO D4 / D5",note:""},{from:"MPU6050 SDA/SCL",to:"XIAO D4 / D5",note:""},{from:"LiPo",to:"XIAO BAT pads",note:""}],
+ steps:[B("وصّل الشاشة والحساس على I2C.","Wire OLED and IMU on I2C."),B("ارفع الكود واضبط الوقت.","Upload and set the time."),B("ركّب في علبة الساعة والحزام.","Fit into case and strap.")],
+ code:{language:"cpp",text:"void loop(){ /* read MPU6050 accel, count peaks as steps, draw time+steps on OLED */ }"},
+ case:{w:80,d:55,h:30,wall:2,holes:[{side:"back",x:0,y:0,dia:11,label:"USB"}],notes:B("بيت ساعة صغير مع فتحات للحزام.","بيت ساعة صغير مع فتحات للحزام.")},
+ tips:[B("جرّب على البريدبورد قبل التثبيت النهائي.","Prototype on a breadboard before final assembly.")]},
+{id:"band",cat:"wear",model:"ring",title:B("سوار عدّ الخطوات","Step counter bracelet"),summary:B("سوار يعدّ خطواتك ويهتز كل ساعة يذكّرك بالحركة.","Counts your steps and buzzes every hour to remind you to move."),difficulty:"medium",hours:3,
+ board:{name:"Seeed XIAO RP2040",why:B("مناسب لهذا المشروع وسهل البدء به.","Suits this project and is easy to start with."),alternatives:["Arduino Nano"]},
+ parts:[{name:"Seeed XIAO RP2040",qty:1,price_usd:6,note:""},{name:"MPU6050 IMU",qty:1,price_usd:3,note:""},{name:"Coin vibration motor",qty:1,price_usd:1,note:""},{name:"3.7V 200mAh LiPo",qty:1,price_usd:4,note:""}],
+ wiring:[{from:"MPU6050 SDA/SCL",to:"XIAO D4 / D5",note:""},{from:"Vibration motor",to:"XIAO D2 via transistor",note:""}],
+ steps:[B("وصّل الحساس والمحرك.","Wire IMU and motor."),B("ارفع الكود وامشِ للتجربة.","Upload and walk to test."),B("ركّب في السوار.","Fit into the band.")],
+ code:{language:"cpp",text:"void loop(){ /* count accel peaks; buzz once every hour */ }"},
+ case:{w:80,d:55,h:30,wall:2,holes:[{side:"back",x:0,y:0,dia:11,label:"USB"}],notes:B("علبة نحيفة على السوار.","علبة نحيفة على السوار.")},
+ tips:[B("جرّب على البريدبورد قبل التثبيت النهائي.","Prototype on a breadboard before final assembly.")]},
+{id:"dice",cat:"games",model:"react",title:B("نرد إلكتروني","Electronic dice"),summary:B("اضغط الزر فيومض الرقم عشوائيًا على سبعة أضواء مثل النرد.","Press the button and a random dice number lights on seven LEDs."),difficulty:"easy",hours:2,
+ board:{name:"Arduino Uno R3",why:B("مناسب لهذا المشروع وسهل البدء به.","Suits this project and is easy to start with."),alternatives:["Arduino Nano"]},
+ parts:[{name:"Arduino Uno R3",qty:1,price_usd:8,note:""},{name:"5mm LED",qty:7,price_usd:0.1,note:""},{name:"220 ohm resistor",qty:7,price_usd:0.1,note:""},{name:"Push button",qty:1,price_usd:0.3,note:""}],
+ wiring:[{from:"LEDs",to:"Arduino D2..D8 via 220 ohm",note:""},{from:"Button",to:"Arduino D9 and GND",note:""}],
+ steps:[B("ركّب الأضواء السبعة بشكل النرد.","Arrange seven LEDs as dice pips."),B("وصّل الزر.","Wire the button."),B("ارفع الكود والعب.","Upload and play.")],
+ code:{language:"cpp",text:"void loop(){ if(digitalRead(9)==LOW){ int n=random(1,7); /* light pip pattern n */ delay(300);} }"},
+ case:{w:80,d:55,h:30,wall:2,holes:[{side:"back",x:0,y:0,dia:11,label:"USB"}],notes:B("وجه علوي بسبع فتحات للأضواء.","وجه علوي بسبع فتحات للأضواء.")},
+ tips:[B("جرّب على البريدبورد قبل التثبيت النهائي.","Prototype on a breadboard before final assembly.")]},
+{id:"simon",cat:"games",model:"react",title:B("لعبة ذاكرة الألوان","Simon memory game"),summary:B("الجهاز يومض تسلسل ألوان وأنت تعيده بالأزرار، وكل مرة يطول التسلسل.","The device flashes a colour sequence; repeat it with buttons as it grows."),difficulty:"medium",hours:3,
+ board:{name:"Arduino Uno R3",why:B("مناسب لهذا المشروع وسهل البدء به.","Suits this project and is easy to start with."),alternatives:["Arduino Nano"]},
+ parts:[{name:"Arduino Uno R3",qty:1,price_usd:8,note:""},{name:"LED 4 colours",qty:4,price_usd:0.1,note:""},{name:"220 ohm resistor",qty:4,price_usd:0.1,note:""},{name:"Push button",qty:4,price_usd:0.3,note:""},{name:"Buzzer",qty:1,price_usd:1,note:""}],
+ wiring:[{from:"LEDs",to:"Arduino D2..D5 via 220 ohm",note:""},{from:"Buttons",to:"Arduino D6..D9 and GND",note:""},{from:"Buzzer",to:"Arduino D10",note:""}],
+ steps:[B("ركّب الأضواء والأزرار الأربعة.","Fit four LEDs and buttons."),B("وصّل البازر.","Wire the buzzer."),B("ارفع الكود والعب.","Upload and play.")],
+ code:{language:"cpp",text:"void loop(){ /* play sequence, read buttons, compare, extend */ }"},
+ case:{w:80,d:55,h:30,wall:2,holes:[{side:"back",x:0,y:0,dia:11,label:"USB"}],notes:B("أربعة أضواء وأزرار على الوجه.","أربعة أضواء وأزرار على الوجه.")},
+ tips:[B("جرّب على البريدبورد قبل التثبيت النهائي.","Prototype on a breadboard before final assembly.")]},
+{id:"dimmer",cat:"learn",model:"blink",title:B("سطوع LED بالمقاومة المتغيرة","LED dimmer knob"),summary:B("لف المقاومة المتغيرة فيتغير سطوع الـ LED، أول درس في الدخل التناظري وPWM.","Turn the knob to change LED brightness: first lesson in analog input and PWM."),difficulty:"easy",hours:1,
+ board:{name:"Arduino Uno R3",why:B("مناسب لهذا المشروع وسهل البدء به.","Suits this project and is easy to start with."),alternatives:["Arduino Nano"]},
+ parts:[{name:"Arduino Uno R3",qty:1,price_usd:8,note:""},{name:"10k potentiometer",qty:1,price_usd:0.5,note:""},{name:"LED + 220 ohm",qty:1,price_usd:0.2,note:""}],
+ wiring:[{from:"Potentiometer middle",to:"Arduino A0",note:""},{from:"LED",to:"Arduino D9 via 220 ohm",note:""}],
+ steps:[B("وصّل المقاومة المتغيرة.","Wire the potentiometer."),B("وصّل الـ LED.","Wire the LED."),B("ارفع الكود ولف المقاومة.","Upload and turn the knob.")],
+ code:{language:"cpp",text:"void loop(){ analogWrite(9, analogRead(A0)/4); }"},
+ case:{w:80,d:55,h:30,wall:2,holes:[{side:"back",x:0,y:0,dia:11,label:"USB"}],notes:B("علبة تعليمية بسيطة.","علبة تعليمية بسيطة.")},
+ tips:[B("جرّب على البريدبورد قبل التثبيت النهائي.","Prototype on a breadboard before final assembly.")]},
+{id:"tones",cat:"learn",model:"blink",title:B("نغمات بالبازر","Buzzer tones"),summary:B("بازر يعزف نغمة قصيرة، وتتعلم دالة tone والترددات.","A buzzer plays a short melody; learn tone() and frequencies."),difficulty:"easy",hours:1,
+ board:{name:"Arduino Uno R3",why:B("مناسب لهذا المشروع وسهل البدء به.","Suits this project and is easy to start with."),alternatives:["Arduino Nano"]},
+ parts:[{name:"Arduino Uno R3",qty:1,price_usd:8,note:""},{name:"Passive buzzer",qty:1,price_usd:1,note:""},{name:"Push button",qty:1,price_usd:0.3,note:""}],
+ wiring:[{from:"Buzzer +",to:"Arduino D8",note:""},{from:"Button",to:"Arduino D2 and GND",note:""}],
+ steps:[B("وصّل البازر والزر.","Wire buzzer and button."),B("ارفع الكود واضغط.","Upload and press.")],
+ code:{language:"cpp",text:"void loop(){ if(digitalRead(2)==LOW){ tone(8,523,200); delay(250); tone(8,659,200); delay(250); tone(8,784,400);} }"},
+ case:{w:80,d:55,h:30,wall:2,holes:[{side:"back",x:0,y:0,dia:11,label:"USB"}],notes:B("علبة صغيرة بفتحة صوت.","علبة صغيرة بفتحة صوت.")},
+ tips:[B("جرّب على البريدبورد قبل التثبيت النهائي.","Prototype on a breadboard before final assembly.")]},
+{id:"bridge",cat:"models",model:"wind",title:B("مجسم جسر يقيس الحمل","Load-sensing bridge"),summary:B("جسر مطبوع على حساس وزن، يعرض الحمل بالغرام على الشاشة التسلسلية.","A printed bridge on a load cell shows the load in grams."),difficulty:"medium",hours:4,
+ board:{name:"Arduino Uno R3",why:B("مناسب لهذا المشروع وسهل البدء به.","Suits this project and is easy to start with."),alternatives:["Arduino Nano"]},
+ parts:[{name:"Arduino Uno R3",qty:1,price_usd:8,note:""},{name:"Load cell 5kg + HX711",qty:1,price_usd:5,note:""},{name:"3D-printed bridge deck",qty:1,price_usd:3,note:""},{name:"Calibration weights",qty:1,price_usd:2,note:""}],
+ wiring:[{from:"HX711 DT",to:"Arduino D3",note:""},{from:"HX711 SCK",to:"Arduino D2",note:""},{from:"Load cell",to:"HX711 E+/E-/A+/A-",note:""}],
+ steps:[B("ثبّت حساس الوزن تحت سطح الجسر.","Mount load cell under the deck."),B("وصّل HX711.","Wire the HX711."),B("عاير بوزن معلوم.","Calibrate with a known weight."),B("حط أحمال وراقب القراءة.","Add loads and watch readings.")],
+ code:{language:"cpp",text:"void loop(){ /* HX711 get_units() prints grams */ }"},
+ case:{w:80,d:55,h:30,wall:2,holes:[{side:"back",x:0,y:0,dia:11,label:"USB"}],notes:B("قاعدة تثبّت حساس الوزن.","قاعدة تثبّت حساس الوزن.")},
+ tips:[B("جرّب على البريدبورد قبل التثبيت النهائي.","Prototype on a breadboard before final assembly.")]},
+{id:"crane",cat:"models",model:"wind",title:B("مجسم رافعة بمحركين","Two-motor crane"),summary:B("رافعة ترفع وتلف بمحركين تتحكم فيهم بأزرار.","A crane that lifts and slews with two button-controlled motors."),difficulty:"medium",hours:5,
+ board:{name:"Arduino Uno R3",why:B("مناسب لهذا المشروع وسهل البدء به.","Suits this project and is easy to start with."),alternatives:["Arduino Nano"]},
+ parts:[{name:"Arduino Uno R3",qty:1,price_usd:8,note:""},{name:"L298N motor driver",qty:1,price_usd:3,note:""},{name:"DC gear motor",qty:2,price_usd:3,note:""},{name:"Push button",qty:4,price_usd:0.3,note:""},{name:"3D-printed crane frame",qty:1,price_usd:4,note:""}],
+ wiring:[{from:"Motors",to:"L298N OUT1..OUT4",note:""},{from:"L298N IN1..IN4",to:"Arduino D5 D6 D9 D10",note:""},{from:"Buttons",to:"Arduino D2 D3 D4 D7",note:""}],
+ steps:[B("اطبع هيكل الرافعة وركّب المحركين.","Print frame, fit motors."),B("وصّل L298N والأزرار.","Wire driver and buttons."),B("ارفع الكود وجرّب الرفع واللف.","Upload, test lift and slew.")],
+ code:{language:"cpp",text:"void loop(){ /* buttons drive L298N direction pins */ }"},
+ case:{w:80,d:55,h:30,wall:2,holes:[{side:"back",x:0,y:0,dia:11,label:"USB"}],notes:B("قاعدة ثقيلة لبرج الرافعة.","قاعدة ثقيلة لبرج الرافعة.")},
+ tips:[B("جرّب على البريدبورد قبل التثبيت النهائي.","Prototype on a breadboard before final assembly.")]}
 ];
 
 function M(c,o){var m=new THREE.MeshStandardMaterial({color:c,roughness:.55,metalness:.1});if(o)for(var k in o)m[k]=o[k];return m}
@@ -583,7 +669,7 @@ function makeThumbs(){
 }
 function drawReady(){
   $("readyT").textContent=t().ready;var box=$("rg");box.textContent="";
-  READY.forEach(function(p){
+  READY.filter(function(p){return curCat==="all"||p.cat===curCat}).forEach(function(p){
     var b=el("button","rc");b.type="button";
     var th=el("div","th");var IMG=/سيارة|روبوت|car|robot/i.test(p.title)?"img/robot.webp":/نبات|رطوبة|plant/i.test(p.title)?"img/plant.webp":/طقس|حرارة|weather/i.test(p.title)?"img/weather.webp":null;if(IMG){var im0=document.createElement("img");im0.src=IMG;im0.alt="";im0.loading="lazy";th.appendChild(im0)}else if(thumbs[p.id]){var im=document.createElement("img");im.src=thumbs[p.id];im.alt="";th.appendChild(im)}b.appendChild(th);
     var tx=el("div","tx");tx.appendChild(el("b",null,str(p.title)));tx.appendChild(el("span",null,t().cats[p.cat]));b.appendChild(tx);

@@ -412,6 +412,22 @@ async function generateFinal(force){
   finalState.busy=false;paintFinal();
 }
 /* assembled three.js fallback: enclosure + mounted components */
+function compLabel(text,colorHex){
+  var cv=document.createElement("canvas");cv.width=512;cv.height=96;
+  var ctx=cv.getContext("2d");
+  ctx.fillStyle="rgba(255,253,248,.95)";
+  var r=44;ctx.beginPath();ctx.moveTo(6+r,6);ctx.arcTo(506,6,506,90,r);ctx.arcTo(506,90,6,90,r);ctx.arcTo(6,90,6,6,r);ctx.arcTo(6,6,506,6,r);ctx.closePath();ctx.fill();
+  ctx.strokeStyle=colorHex;ctx.lineWidth=5;ctx.stroke();
+  ctx.fillStyle=colorHex;ctx.beginPath();ctx.arc(48,48,17,0,Math.PI*2);ctx.fill();
+  ctx.fillStyle="#2e2118";ctx.font="700 34px system-ui,Arial,sans-serif";ctx.textBaseline="middle";
+  var label=text.length>24?text.slice(0,23)+"\u2026":text;
+  ctx.fillText(label,80,50,410);
+  var tex=new THREE.CanvasTexture(cv);
+  var sp=new THREE.Sprite(new THREE.SpriteMaterial({map:tex,depthTest:false,transparent:true}));
+  sp.scale.set(46,8.6,1);sp.renderOrder=10;
+  return sp;
+}
+
 function buildAssembled(d){
   var s=caseSpec(d),g=new THREE.Group();
   var W=Math.max(s.w,60),D=Math.max(s.d,45),H=Math.max(s.h,25);
@@ -434,6 +450,8 @@ function buildAssembled(d){
     else if(/arduino|esp32|pico|xiao|board|بورد/.test(low)){m=bx(W*.5,2.5,D*.42,0x1e8a4c,x,H/2+3.5,z)}
     else{m=bx(15,8,11,col,x,H/2+6,z)}
     g.add(m);
+    var lb=compLabel(name,COMP_COLORS[i%COMP_COLORS.length]);
+    lb.position.set(m.position.x,m.position.y+15+(i%3)*8,m.position.z+8);g.add(lb);
   });
   /* holes on front face */
   s.holes.forEach(function(h){
@@ -455,7 +473,7 @@ function startFinalThree(st){
   var dl=new THREE.DirectionalLight(0xffffff,.9);dl.position.set(140,220,180);scene.add(dl);
   var g=buildAssembled(cur);g.rotation.set(.5,-.65,0);scene.add(g);
   var bs=new THREE.Box3().setFromObject(g).getBoundingSphere(new THREE.Sphere());
-  cam.position.set(bs.center.x,bs.center.y,bs.center.z+bs.radius*2.8);cam.lookAt(bs.center);
+  cam.position.set(bs.center.x,bs.center.y,bs.center.z+bs.radius*2.05);cam.lookAt(bs.center);
   function resize(){var w=st.clientWidth||300,h=st.clientHeight||300;renderer.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()}
   var drag=false,lx=0,ly=0,auto=true;
   st.addEventListener("pointerdown",function(ev){drag=true;auto=false;lx=ev.clientX;ly=ev.clientY;try{st.setPointerCapture(ev.pointerId)}catch(e){}});
@@ -844,16 +862,54 @@ $("q").addEventListener("keydown",function(e){if(e.key==="Enter"&&(e.ctrlKey||e.
 applyLang();
 })();
 </script>
+<div id="installPop" hidden role="dialog" aria-label="تنزيل التطبيق" style="position:fixed;inset:0;z-index:60;background:rgba(46,33,24,.45);align-items:center;justify-content:center;padding:20px">
+  <div style="position:relative;background:#fffdf8;border:1px solid #ddd0b8;border-radius:20px;box-shadow:0 18px 50px rgba(46,33,24,.3);max-width:340px;width:100%;padding:28px 22px 22px;text-align:center;color:#2e2118">
+    <button id="installPopX" type="button" aria-label="إغلاق والمتابعة في المتصفح" style="position:absolute;top:8px;right:10px;border:0;background:none;font-size:24px;line-height:1;color:#9a6b1f;cursor:pointer;padding:6px">×</button>
+    <img src="icon-192.png" alt="مختبر الأجهزة" width="96" height="96" style="display:block;margin:0 auto 14px;border-radius:22px">
+    <div style="font-size:20px;font-weight:800;margin-bottom:6px">نزّل مختبر الأجهزة كتطبيق</div>
+    <div style="font-size:14px;color:#7a6a55;margin-bottom:18px">يفتح بسرعة من شاشتك الرئيسية، بدون متصفح</div>
+    <button id="installPopBtn" type="button" style="display:inline-flex;align-items:center;gap:8px;border:0;border-radius:999px;background:#9a6b1f;color:#fffdf8;font-size:16px;font-weight:700;padding:12px 26px;cursor:pointer">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m6 11 6 6 6-6"/><path d="M4 21h16"/></svg>
+      تنزيل التطبيق
+    </button>
+    <div id="installPopHint" hidden style="font-size:13px;color:#7a6a55;margin-top:14px">من قائمة المتصفح ⋮ اختر «تثبيت التطبيق»</div>
+  </div>
+</div>
 <div id="iosHint" hidden style="position:fixed;inset-inline:12px;bottom:12px;z-index:50;background:#fffdf8;border:1px solid #ddd0b8;border-radius:14px;padding:12px 14px;box-shadow:0 8px 30px rgba(46,33,24,.18);font-size:14px;color:#2e2118">لتثبيت التطبيق على آيفون: اضغط زر المشاركة ثم «إضافة إلى الشاشة الرئيسية». <button id="iosHintX" type="button" style="border:0;background:none;color:#9a6b1f;font-weight:700;cursor:pointer">تمام</button></div>
 <script>
 (function(){
   if("serviceWorker" in navigator){window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){});});}
   var deferred=null,btn=document.getElementById("installBtn");
-  window.addEventListener("beforeinstallprompt",function(e){e.preventDefault();deferred=e;if(btn)btn.hidden=false;});
-  if(btn)btn.onclick=function(){if(!deferred)return;deferred.prompt();deferred.userChoice.then(function(){deferred=null;btn.hidden=true;});};
-  window.addEventListener("appinstalled",function(){if(btn)btn.hidden=true;});
   var isIOS=/iphone|ipad|ipod/i.test(navigator.userAgent);
+  var isAndroid=/android/i.test(navigator.userAgent);
   var standalone=window.matchMedia("(display-mode: standalone)").matches||navigator.standalone;
+  var pop=document.getElementById("installPop");
+  function popDismissed(){
+    try{var t=+localStorage.getItem("gl-install-dismissed")||0;return Date.now()-t<7*24*60*60*1000;}catch(e){return false;}
+  }
+  function showPop(){
+    if(!pop||standalone||!isAndroid||popDismissed())return;
+    pop.hidden=false;pop.style.display="flex";
+  }
+  function hidePop(remember){
+    if(!pop)return;pop.hidden=true;pop.style.display="none";
+    if(remember){try{localStorage.setItem("gl-install-dismissed",String(Date.now()));}catch(e){}}
+  }
+  window.addEventListener("beforeinstallprompt",function(e){e.preventDefault();deferred=e;if(btn)btn.hidden=false;showPop();});
+  function doInstall(){
+    if(!deferred){var h=document.getElementById("installPopHint");if(h)h.hidden=false;return;}
+    deferred.prompt();
+    deferred.userChoice.then(function(c){deferred=null;if(btn)btn.hidden=true;hidePop(c&&c.outcome!=="accepted");});
+  }
+  if(btn)btn.onclick=doInstall;
+  var popBtn=document.getElementById("installPopBtn");
+  if(popBtn)popBtn.onclick=doInstall;
+  var popX=document.getElementById("installPopX");
+  if(popX)popX.onclick=function(){hidePop(true);};
+  if(pop)pop.addEventListener("click",function(e){if(e.target===pop)hidePop(true);});
+  window.addEventListener("appinstalled",function(){if(btn)btn.hidden=true;hidePop(false);try{localStorage.removeItem("gl-install-dismissed");}catch(e){}});
+  /* Android without a prompt yet: still greet at start, button shows menu hint */
+  if(isAndroid&&!standalone)setTimeout(showPop,1200);
   if(isIOS&&!standalone&&!localStorage.getItem("gl-ios-hint")){
     var hint=document.getElementById("iosHint");hint.hidden=false;
     document.getElementById("iosHintX").onclick=function(){hint.hidden=true;try{localStorage.setItem("gl-ios-hint","1")}catch(e){}};

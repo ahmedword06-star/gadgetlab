@@ -1,0 +1,604 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>GadgetLab · مختبر الأجهزة</title>
+<meta name="description" content="GadgetLab مختبر الأجهزة: صف جهازك واحصل على خطة بناء كاملة: قطع وتوصيلات وكود ومجسم 3D">
+<style>
+:root{--bg:#f6f1e7;--card:#fffdf8;--card2:#efe6d4;--line:#ddd0b8;--tx:#2e2118;--mut:#7a6a58;--ac:#9a6b1f;--ac2:#b8860b;--bad:#b3402e}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--tx);font-family:system-ui,-apple-system,"Segoe UI",Tahoma,Arial,sans-serif;line-height:1.55}
+button,textarea{font:inherit;color:inherit}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{display:flex;align-items:center;justify-content:space-between;padding:14px 16px;border-bottom:1px solid var(--line);position:sticky;top:0;background:rgba(246,241,231,.94);backdrop-filter:blur(8px);z-index:5}
+.logo{display:flex;align-items:center;gap:10px;font-weight:700;font-size:18px;letter-spacing:.2px}
+.logo svg{width:28px;height:28px}
+.langbtn{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:6px 14px;cursor:pointer;font-size:14px}
+.langbtn:hover{border-color:var(--ac)}
+</style>
+<header class="top">
+  <div class="logo">
+    <svg viewBox="0 0 32 32" fill="none" stroke="#9a6b1f" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="7" y="7" width="18" height="18" rx="3"/><path d="M12 3v4M20 3v4M12 25v4M20 25v4M3 12h4M3 20h4M25 12h4M25 20h4"/><circle cx="16" cy="16" r="3"/></svg>
+    <span>GadgetLab</span>
+  </div>
+  <button class="langbtn" id="langBtn" type="button">English</button>
+</header>
+
+<style>
+.wrap{max-width:900px;margin:0 auto;padding:0 16px 60px}
+.hero{padding:28px 0 8px;text-align:center}
+.hero h1{margin:0 0 6px;font-size:clamp(26px,6vw,38px)}
+.hero p{margin:0;color:var(--mut)}
+.box{margin-top:20px;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:12px}
+.box:focus-within{border-color:var(--ac)}
+textarea{width:100%;min-height:96px;background:transparent;border:0;outline:0;resize:vertical;font-size:16px}
+.row{display:flex;justify-content:flex-end}
+.go{background:var(--ac);color:#06241d;border:0;border-radius:999px;padding:10px 22px;font-weight:700;cursor:pointer;font-size:15px}
+.go:disabled{opacity:.5;cursor:wait}
+.sub{margin:26px 0 10px;color:var(--mut);font-size:14px;text-align:center}
+.cats{display:flex;gap:8px;overflow-x:auto;padding:4px 2px 10px;scroll-snap-type:x proximity}
+.cat{flex:0 0 auto;scroll-snap-align:start;border:1px solid var(--line);background:var(--card);border-radius:999px;padding:7px 14px;cursor:pointer;font-size:14px;white-space:nowrap}
+.cat[aria-pressed=true]{background:var(--card2);border-color:var(--ac);color:var(--ac)}
+.ex{display:grid;gap:8px;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));margin-top:6px}
+.exb{text-align:start;border:1px solid var(--line);background:var(--card);border-radius:14px;padding:12px 14px;cursor:pointer;font-size:14px;color:var(--tx);min-width:0}
+.exb:hover{border-color:var(--ac2)}
+.exb small{display:block;color:var(--mut);margin-top:4px}
+</style>
+<main class="wrap">
+  <section class="hero">
+    <h1 id="hTitle"></h1>
+    <p id="hSub"></p>
+    <img src="img/hero.webp" alt="طاولة عمل إلكترونيات" style="width:100%;border-radius:18px;border:1px solid var(--line);margin-top:14px;display:block"><div class="box">
+      <textarea id="q" maxlength="400"></textarea>
+      <div class="row"><button class="go" id="go" type="button"></button></div>
+    </div>
+  </section>
+
+  <div class="sub" id="exLabel"></div>
+  <div class="cats" id="cats"></div>
+  <div class="ex" id="ex"></div>
+
+<style>
+#ready{margin-top:34px}
+#ready h3{margin:0 0 12px;font-size:18px}
+.rg{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(190px,1fr))}
+.rc{background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden;cursor:pointer;text-align:start;padding:0;color:var(--tx);min-width:0}
+.rc:hover{border-color:var(--ac)}
+.rc .th{aspect-ratio:36/26;background:radial-gradient(circle at 50% 40%,#fffdf8,#efe6d4);display:grid;place-items:center}
+.rc .th img{width:100%;height:100%;object-fit:cover;display:block}
+.rc .tx{padding:10px 12px 12px}
+.rc .tx b{display:block;font-size:14px;line-height:1.35}
+.rc .tx span{font-size:12px;color:var(--mut)}
+</style>
+  <section id="ready"><h3 id="readyT"></h3><div class="rg" id="rg"></div></section>
+
+<style>
+#proj{margin-top:26px;display:none}
+#proj h3{margin:0 0 8px;font-size:15px;color:var(--mut);font-weight:600}
+.plist{display:flex;flex-wrap:wrap;gap:8px}
+.pitem{border:1px solid var(--line);background:var(--card);border-radius:12px;padding:8px 12px;cursor:pointer;font-size:14px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pitem:hover{border-color:var(--ac)}
+</style>
+  <section id="proj"><h3 id="projT"></h3><div class="plist" id="plist"></div></section>
+
+<style>
+#res{margin-top:30px;scroll-margin-top:70px}
+.load{display:none;text-align:center;padding:40px 10px;color:var(--mut)}
+.spin{width:34px;height:34px;border:3px solid var(--line);border-top-color:var(--ac);border-radius:50%;margin:0 auto 14px;animation:sp 1s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+.err{display:none;border:1px solid var(--bad);color:var(--bad);border-radius:12px;padding:12px 14px}
+.head h2{margin:0 0 4px;font-size:24px}
+.head p{margin:0 0 12px;color:var(--mut)}
+.meta{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+.pill{background:var(--card2);border:1px solid var(--line);border-radius:999px;padding:3px 12px;font-size:13px}
+.tabs{display:flex;gap:6px;overflow-x:auto;border-bottom:1px solid var(--line);margin-bottom:16px;scroll-snap-type:x proximity}
+.tab{flex:0 0 auto;scroll-snap-align:start;background:none;border:0;border-bottom:2px solid transparent;padding:10px 14px;cursor:pointer;color:var(--mut);font-size:15px;white-space:nowrap}
+.tab[aria-selected=true]{color:var(--ac);border-bottom-color:var(--ac)}
+.pane{display:none}.pane.on{display:block}
+</style>
+  <section id="res">
+    <div class="load" id="load"><div class="spin"></div><div id="loadTxt"></div></div>
+    <div class="err" id="err"></div>
+    <div id="out" style="display:none">
+      <div class="head"><h2 id="oTitle"></h2><p id="oSum"></p><div class="meta" id="oMeta"></div></div>
+      <div class="tabs" role="tablist" id="tabs"></div>
+
+<style>
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:12px}
+.card h4{margin:0 0 6px;font-size:16px}
+.mut{color:var(--mut);font-size:14px}
+.item{display:flex;gap:12px;align-items:flex-start;padding:10px 0;border-bottom:1px solid var(--line)}
+.item:last-child{border-bottom:0}
+.qty{flex:0 0 auto;min-width:34px;height:34px;border-radius:10px;background:var(--card2);display:grid;place-items:center;font-weight:700;color:var(--ac2)}
+.item .nm{font-weight:600}
+.item .pr{margin-inline-start:auto;color:var(--mut);white-space:nowrap;font-size:14px}
+.total{display:flex;justify-content:space-between;padding-top:12px;font-weight:700}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{text-align:start;padding:8px 6px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--mut);font-weight:600}
+td.k{font-family:ui-monospace,Menlo,Consolas,monospace;direction:ltr;unicode-bidi:plaintext}
+ol.steps{margin:0;padding-inline-start:22px}
+ol.steps li{margin:8px 0}
+.tbl{overflow-x:auto}
+</style>
+      <div class="pane" id="p-parts"></div>
+      <div class="pane" id="p-wiring"></div>
+      <div class="pane" id="p-board"></div>
+
+<style>
+.codebar{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.cp{border:1px solid var(--line);background:var(--card2);border-radius:999px;padding:5px 14px;cursor:pointer;font-size:13px}
+.cp:hover{border-color:var(--ac)}
+pre{margin:0;background:#2e2118;color:#f6f1e7;border:1px solid var(--line);border-radius:12px;padding:14px;overflow:auto;direction:ltr;text-align:left;font-size:13px;line-height:1.5;max-height:520px;font-family:ui-monospace,Menlo,Consolas,monospace;unicode-bidi:plaintext}
+.stage{position:relative;height:300px;border:1px solid var(--line);border-radius:14px;background:radial-gradient(circle at 50% 40%,#fffdf8,#efe6d4);overflow:hidden;touch-action:none;cursor:grab}
+.stage canvas{display:block;width:100%;height:100%}
+.hint{position:absolute;bottom:8px;inset-inline:0;text-align:center;font-size:12px;color:var(--mut);pointer-events:none}
+.dims{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
+.disc{font-size:12px;color:var(--mut);margin-top:26px;text-align:center;border-top:1px solid var(--line);padding-top:14px}
+</style>
+      <div class="pane" id="p-code"></div>
+      <div class="pane" id="p-case"></div>
+    </div>
+  </section>
+  <div class="disc" id="disc"></div>
+</main>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+(function(){
+"use strict";
+var $=function(i){return document.getElementById(i)};
+var lang="ar";
+try{lang=localStorage.getItem("gl-lang")||"ar"}catch(e){}
+
+var UI={
+ar:{title:"صف جهازك",sub:"وش تشتري، توصيل البريدبورد، البورد، الكود والعلبة.",ph:"مثال: سيارة روبوت بعجلتين تبتعد عن أي عائق أمامها",go:"سوّ لي المشروع",busy:"جاري التجهيز…",ex:"أو ابدأ من فكرة جاهزة",
+ cats:{all:"الكل",robots:"روبوتات",home:"المنزل",wear:"أجهزة قابلة للارتداء",games:"ألعاب",learn:"تعلّم الأساسيات",models:"مجسمات وهندسة"},
+ tabs:{parts:"المشتريات",wiring:"التوصيل",board:"البورد",code:"الكود",case:"العلبة 3D"},
+ diff:"الصعوبة",time:"الوقت",cost:"التكلفة التقريبية",total:"المجموع التقريبي",qty:"الكمية",from:"من",to:"إلى",note:"ملاحظة",steps:"خطوات التركيب",
+ why:"ليش هذا البورد؟",alt:"بدائل",copy:"نسخ",copied:"تم النسخ ✓",scad:"كود OpenSCAD للطباعة",holes:"الفتحات",mm:"مم",wall:"سماكة الجدار",tips:"نصائح",
+ hint:"اسحب لتدوير المجسم",proj:"مشاريعي",offl:"افتح أي مشروع جاهز من الأسفل: المشتريات والتوصيل والكود والمجسم 3D.",ready:"مجسمات جاهزة",load:["أحلل فكرتك…","أختار القطع والبورد…","أكتب الكود…","أصمم العلبة…"],
+ err:"ما قدرت أجهز المشروع. جرّب مرة ثانية أو بسّط الوصف.",nosample:"هذه الميزة تحتاج تفتح الصفحة من تطبيق كلود.",
+ disc:"المشروع مولّد بالذكاء الاصطناعي: راجع الجهد والتوصيلات وأرقام الأرجل في ورقة بيانات كل قطعة قبل التشغيل. الأسعار تقريبية.",
+ faceN:{front:"أمام",back:"خلف",left:"يسار",right:"يمين",top:"أعلى",bottom:"أسفل"},lvl:{easy:"سهل",medium:"متوسط",hard:"صعب"},none:"لا توجد بيانات"},
+en:{title:"Describe a gadget",sub:"What to buy, the breadboard build, the board, the code and the case.",ph:"e.g. a two-wheel robot car that turns away from obstacles",go:"Build my project",busy:"Working…",ex:"Or start from an idea",
+ cats:{all:"All",robots:"Robots",home:"Home",wear:"Wearables",games:"Games",learn:"Learning basics",models:"Models & engineering"},
+ tabs:{parts:"Parts",wiring:"Wiring",board:"Board",code:"Code",case:"3D case"},
+ diff:"Difficulty",time:"Time",cost:"Approx. cost",total:"Approx. total",qty:"Qty",from:"From",to:"To",note:"Note",steps:"Build steps",
+ why:"Why this board?",alt:"Alternatives",copy:"Copy",copied:"Copied ✓",scad:"OpenSCAD code for printing",holes:"Openings",mm:"mm",wall:"Wall",tips:"Tips",
+ hint:"Drag to rotate",proj:"My projects",offl:"Open any ready-made project below: parts, wiring, code and 3D model.",ready:"Ready-made models",load:["Reading your idea…","Picking parts and board…","Writing the code…","Designing the case…"],
+ err:"Couldn't build the project. Try again or simplify the description.",nosample:"This needs the page to be opened from the Claude app.",
+ disc:"AI-generated project: check voltages, wiring and pin numbers against each part's datasheet before powering up. Prices are approximate.",
+ faceN:{front:"Front",back:"Back",left:"Left",right:"Right",top:"Top",bottom:"Bottom"},lvl:{easy:"Easy",medium:"Medium",hard:"Hard"},none:"No data"}
+};
+var EX=[
+ {c:"robots",ar:"سيارة روبوت بعجلتين تبتعد عن العوائق",en:"Two-wheel robot car that avoids obstacles"},
+ {c:"robots",ar:"روبوت يتتبع خط أسود على الأرض",en:"Line-following robot"},
+ {c:"robots",ar:"ذراع روبوتية صغيرة بثلاث مفاصل",en:"Small 3-joint robot arm"},
+ {c:"home",ar:"جهاز يراقب رطوبة التربة وينبهني للسقي",en:"Soil moisture monitor that alerts me to water"},
+ {c:"home",ar:"مقياس حرارة ورطوبة بشاشة صغيرة",en:"Temp and humidity display"},
+ {c:"wear",ar:"خاتم يهتز كمؤقت",en:"Vibrating ring timer"},
+ {c:"wear",ar:"ساعة صغيرة تعرض الوقت والخطوات",en:"Mini watch with time and step count"},
+ {c:"games",ar:"لعبة سرعة ردة الفعل بأزرار وأضواء",en:"Reaction game with buttons and LEDs"},
+ {c:"games",ar:"نرد إلكتروني بشاشة",en:"Electronic dice with display"},
+ {c:"learn",ar:"وميض LED عند الضغط على زر",en:"Blink an LED with a button"},
+ {c:"models",ar:"مجسم توربين رياح يضيء LED",en:"Wind turbine model that lights an LED"},
+ {c:"models",ar:"مجسم جسر يقيس الحمل بمستشعر وزن",en:"Bridge model with load sensor"}
+];
+var curCat="all", cur=null, busy=false, sample=null, three=null;
+function t(){return UI[lang]}
+function arr(x){return Array.isArray(x)?x:[]}
+function str(x){if(x&&typeof x==="object"&&!Array.isArray(x)&&("ar" in x||"en" in x))return String(x[lang]||x.en||x.ar||"");return x==null?"":String(x)}
+function num(x,d){var n=Number(x);return isFinite(n)?n:d}
+function el(tag,cls,txt){var e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e}
+function clamp(v,a,b){return Math.min(b,Math.max(a,v))}
+
+function applyLang(){
+  var u=t();
+  document.documentElement.lang=lang;document.documentElement.dir=lang==="ar"?"rtl":"ltr";
+  $("langBtn").textContent=lang==="ar"?"English":"عربي";
+  $("hTitle").textContent=u.title;$("hSub").textContent=u.sub;$("q").placeholder=u.ph;
+  $("go").textContent=busy?u.busy:u.go;$("exLabel").textContent=u.ex;$("disc").textContent=u.disc;$("projT").textContent=u.proj;
+  drawCats();drawEx();drawProjects();drawReady();
+  if(cur)render(cur,true);
+}
+function drawCats(){
+  var box=$("cats");box.textContent="";
+  Object.keys(t().cats).forEach(function(k){
+    var b=el("button","cat",t().cats[k]);b.type="button";b.setAttribute("aria-pressed",String(k===curCat));
+    b.onclick=function(){curCat=k;drawCats();drawEx()};box.appendChild(b);
+  });
+}
+function drawEx(){
+  var box=$("ex");box.textContent="";
+  EX.filter(function(x){return curCat==="all"||x.c===curCat}).forEach(function(x){
+    var b=el("button","exb",x[lang]);b.type="button";
+    b.appendChild(el("small",null,t().cats[x.c]));
+    b.onclick=function(){$("q").value=x[lang];$("q").focus()};box.appendChild(b);
+  });
+}
+
+/* ---------- saved projects ---------- */
+function loadList(){try{return JSON.parse(localStorage.getItem("gl-projects")||"[]")||[]}catch(e){return[]}}
+function saveList(l){try{localStorage.setItem("gl-projects",JSON.stringify(l.slice(0,12)))}catch(e){}}
+function drawProjects(){
+  var l=loadList(),box=$("plist");box.textContent="";
+  $("proj").style.display=l.length?"block":"none";
+  l.forEach(function(p){
+    var b=el("button","pitem",str(p.data&&p.data.title)||str(p.q));b.type="button";
+    b.onclick=function(){cur=p.data;$("q").value=p.q||"";render(cur);$("res").scrollIntoView({behavior:"smooth"})};
+    box.appendChild(b);
+  });
+}
+
+/* ---------- generation ---------- */
+function setBusy(b){busy=b;$("go").disabled=b;$("go").textContent=b?t().busy:t().go}
+var loadTimer=null;
+function showLoad(on){
+  $("load").style.display=on?"block":"none";
+  clearInterval(loadTimer);
+  if(on){var i=0,m=t().load;$("loadTxt").textContent=m[0];loadTimer=setInterval(function(){i=(i+1)%m.length;$("loadTxt").textContent=m[i]},3500)}
+}
+function showErr(msg){var e=$("err");e.textContent=msg||"";e.style.display=msg?"block":"none"}
+
+function buildPrompt(q){
+  var L=lang==="ar"?"Arabic (Gulf-friendly simple Arabic)":"English";
+  return "You are a hardware maker assistant. The user describes a gadget, robot, learning kit or engineering model. Plan a beginner-friendly build using common, cheap parts (Arduino, ESP32, Raspberry Pi Pico, servo, DC motors with L298N or TB6612, HC-SR04, OLED SSD1306, etc.).\n"+
+  "User request: \""+q.replace(/"/g,"'")+"\"\n\n"+
+  "Reply with ONLY one JSON object, no markdown fences, in this exact shape:\n"+
+  "{\"title\":str,\"summary\":str (1-2 sentences),\"difficulty\":\"easy|medium|hard\",\"hours\":number,\n"+
+  "\"board\":{\"name\":str,\"why\":str,\"alternatives\":[str]},\n"+
+  "\"parts\":[{\"name\":str,\"qty\":int,\"price_usd\":number,\"note\":str}] (max 10),\n"+
+  "\"wiring\":[{\"from\":str,\"to\":str,\"note\":str}] (pin-to-pin connections, max 20),\n"+
+  "\"steps\":[str] (5-8 short build steps, breadboard first),\n"+
+  "\"code\":{\"language\":\"cpp|python\",\"text\":str} (complete working sketch, under 90 lines, comments in "+L+"),\n"+
+  "\"case\":{\"w\":number,\"d\":number,\"h\":number,\"wall\":number,\"holes\":[{\"side\":\"front|back|left|right|top|bottom\",\"x\":number,\"y\":number,\"dia\":number,\"label\":str}],\"notes\":str},\n"+
+  "\"tips\":[str] (max 4)}\n\n"+
+  "Rules: all human-readable text fields in "+L+"; pin names, part names, code identifiers stay in English. Case dimensions in mm (w=width, d=depth, h=height, each 20-250), big enough for the electronics. Hole x,y are mm offsets from the face centre (x right, y up; on top/bottom y is depth). Max 8 holes for USB, switch, sensors, LEDs, wheels axle, etc. Keep voltages safe and mention battery polarity in tips when relevant.";
+}
+
+async function generate(){
+  var q=$("q").value.trim();if(!q||busy)return;
+  showErr("");setBusy(true);$("out").style.display="none";showLoad(true);
+  $("res").scrollIntoView({behavior:"smooth"});
+  try{
+    var r=await fetch("https://script.google.com/macros/s/AKfycbwXk8cb-_K2_icE5dQfAg4wqGwIV8mI0Map0B7CnVBru46BW2bfYKwK1dEO26gpq7d25Q/exec",{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({action:"gadgetPlan",prompt:buildPrompt(q)})});
+    var d=await r.json();
+    if(!d||!d.ok||!d.data)throw new Error(d&&d.error==="rate"?"rate":"bad");
+    var data=d.data;cur=data;render(cur);
+    var l=loadList();l.unshift({q:q,data:data,ts:Date.now()});saveList(l);drawProjects();
+  }catch(e){
+    showErr(e&&e.message==="rate"?(lang==="ar"?"طلبات كثيرة، انتظر شوي وجرّب مرة ثانية.":"Too many requests, wait a bit and try again."):t().err);
+  }
+  showLoad(false);setBusy(false);
+}
+
+/* ---------- rendering ---------- */
+var TABS=["parts","wiring","board","code","case"], curTab="parts";
+function render(d,keepTab){
+  var u=t();
+  $("out").style.display="block";
+  $("oTitle").textContent=str(d.title);$("oSum").textContent=str(d.summary);
+  var meta=$("oMeta");meta.textContent="";
+  var lv=u.lvl[str(d.difficulty)]||str(d.difficulty);
+  if(lv)meta.appendChild(el("span","pill",u.diff+": "+lv));
+  var hrs=num(d.hours,0);if(hrs)meta.appendChild(el("span","pill",u.time+": ~"+hrs+(lang==="ar"?" ساعة":" h")));
+  var tot=0;arr(d.parts).forEach(function(p){tot+=num(p.price_usd,0)*Math.max(1,num(p.qty,1))});
+  if(tot)meta.appendChild(el("span","pill",u.cost+": ~"+(tot*0.3845).toFixed(2)+" ر.ع."));
+  var tabs=$("tabs");tabs.textContent="";
+  TABS.forEach(function(k){
+    var b=el("button","tab",u.tabs[k]);b.type="button";b.setAttribute("role","tab");b.setAttribute("aria-selected",String(k===curTab));
+    b.onclick=function(){curTab=k;showTab()};tabs.appendChild(b);
+  });
+  drawParts(d);drawWiring(d);drawBoard(d);drawCode(d);drawCase(d);
+  showTab();
+}
+function showTab(){
+  TABS.forEach(function(k){$("p-"+k).classList.toggle("on",k===curTab)});
+  Array.prototype.forEach.call($("tabs").children,function(b,i){b.setAttribute("aria-selected",String(TABS[i]===curTab))});
+  if(curTab==="case")startThree();
+}
+function drawParts(d){
+  var p=$("p-parts");p.textContent="";var c=el("div","card");var tot=0,list=arr(d.parts);
+  if(!list.length)c.appendChild(el("div","mut",t().none));
+  list.forEach(function(x){
+    var q=Math.max(1,num(x.qty,1)),pr=num(x.price_usd,0);tot+=pr*q;
+    var r=el("div","item");r.appendChild(el("div","qty","×"+q));
+    var m=el("div");m.appendChild(el("div","nm",str(x.name)));if(x.note)m.appendChild(el("div","mut",str(x.note)));
+    r.appendChild(m);if(pr)r.appendChild(el("div","pr",(pr*q*0.3845).toFixed(2)+" ر.ع."));c.appendChild(r);
+  });
+  if(tot){var tt=el("div","total");tt.appendChild(el("span",null,t().total));tt.appendChild(el("span",null,"~"+(tot*0.3845).toFixed(2)+" ر.ع."));c.appendChild(tt)}
+  p.appendChild(c);
+  var tips=arr(d.tips);
+  if(tips.length){var tc=el("div","card");tc.appendChild(el("h4",null,t().tips));var ul=el("ol","steps");tips.forEach(function(s){ul.appendChild(el("li",null,str(s)))});tc.appendChild(ul);p.appendChild(tc)}
+}
+function drawWiring(d){
+  var p=$("p-wiring");p.textContent="";var w=arr(d.wiring);
+  if(w.length){
+    var c=el("div","card tbl"),tb=el("table"),th=el("tr");
+    [t().from,t().to,t().note].forEach(function(h){th.appendChild(el("th",null,h))});tb.appendChild(th);
+    w.forEach(function(x){var r=el("tr");r.appendChild(el("td","k",str(x.from)));r.appendChild(el("td","k",str(x.to)));r.appendChild(el("td",null,str(x.note)));tb.appendChild(r)});
+    c.appendChild(tb);p.appendChild(c);
+  }
+  var st=arr(d.steps);
+  if(st.length){var s=el("div","card");s.appendChild(el("h4",null,t().steps));var ol=el("ol","steps");st.forEach(function(x){ol.appendChild(el("li",null,str(x)))});s.appendChild(ol);p.appendChild(s)}
+  if(!w.length&&!st.length)p.appendChild(el("div","mut",t().none));
+}
+function drawBoard(d){
+  var p=$("p-board");p.textContent="";var b=d.board||{};var c=el("div","card");
+  c.appendChild(el("h4",null,str(b.name)||t().none));
+  if(b.why){c.appendChild(el("div","mut",t().why));c.appendChild(el("p",null,str(b.why)))}
+  var a=arr(b.alternatives);
+  if(a.length){c.appendChild(el("div","mut",t().alt));var m=el("div","meta");a.forEach(function(x){m.appendChild(el("span","pill",str(x)))});c.appendChild(m)}
+  p.appendChild(c);
+}
+function copyText(txt,btn){
+  var done=function(){var o=btn.textContent;btn.textContent=t().copied;setTimeout(function(){btn.textContent=t().copy},1500)};
+  try{navigator.clipboard.writeText(txt).then(done,function(){fallbackCopy(txt,done)})}catch(e){fallbackCopy(txt,done)}
+}
+function fallbackCopy(txt,done){
+  try{var ta=document.createElement("textarea");ta.value=txt;ta.style.position="fixed";ta.style.opacity="0";document.body.appendChild(ta);ta.select();document.execCommand("copy");document.body.removeChild(ta);done()}catch(e){}
+}
+function codeBlock(parent,title,txt){
+  var bar=el("div","codebar");bar.appendChild(el("strong",null,title));
+  var b=el("button","cp",t().copy);b.type="button";b.onclick=function(){copyText(txt,b)};bar.appendChild(b);
+  parent.appendChild(bar);var pre=el("pre");pre.textContent=txt;parent.appendChild(pre);
+}
+function drawCode(d){
+  var p=$("p-code");p.textContent="";var c=d.code||{};
+  if(!c.text){p.appendChild(el("div","mut",t().none));return}
+  var card=el("div","card");codeBlock(card,(str(c.language)==="python"?"MicroPython":"Arduino / C++"),str(c.text));p.appendChild(card);
+}
+
+/* ---------- case ---------- */
+function caseSpec(d){
+  var c=d.case||{};
+  var s={w:clamp(num(c.w,80),20,250),d:clamp(num(c.d,60),20,250),h:clamp(num(c.h,40),10,200),wall:clamp(num(c.wall,2),1.2,4),holes:[],notes:str(c.notes)};
+  var faces=["front","back","left","right","top","bottom"];
+  arr(c.holes).slice(0,8).forEach(function(h){
+    var side=str(h.side).toLowerCase();if(faces.indexOf(side)<0)return;
+    s.holes.push({side:side,x:num(h.x,0),y:num(h.y,0),dia:clamp(num(h.dia,5),1,40),label:str(h.label)});
+  });
+  return s;
+}
+function scadFor(s){
+  var L=["// GadgetLab case (mm). Open top; lid below.","W="+s.w+"; D="+s.d+"; H="+s.h+"; wall="+s.wall+";","$fn=48;","difference(){","  cube([W,D,H],center=true);","  translate([0,0,wall]) cube([W-2*wall,D-2*wall,H],center=true);"];
+  s.holes.forEach(function(h){
+    var pos,rot="";
+    switch(h.side){
+      case"front":pos=[h.x,-s.d/2,h.y];rot="rotate([90,0,0]) ";break;
+      case"back":pos=[-h.x,s.d/2,h.y];rot="rotate([90,0,0]) ";break;
+      case"right":pos=[s.w/2,-h.x,h.y];rot="rotate([0,90,0]) ";break;
+      case"left":pos=[-s.w/2,h.x,h.y];rot="rotate([0,90,0]) ";break;
+      case"top":pos=[h.x,h.y,s.h/2];break;
+      default:pos=[h.x,-h.y,-s.h/2];
+    }
+    L.push("  // "+h.label.replace(/[\r\n]/g," "));
+    L.push("  translate(["+pos.join(",")+"]) "+rot+"cylinder(h=wall*3,d="+h.dia+",center=true);");
+  });
+  L.push("}","// lid","translate([0,D+10,-H/2+wall/2]) cube([W,D,wall],center=true);");
+  return L.join("\n");
+}
+function drawCase(d){
+  var p=$("p-case");p.textContent="";var s=caseSpec(d),u=t();
+  var st=el("div","stage");st.id="stage";var hint=el("div","hint",u.hint);st.appendChild(hint);p.appendChild(st);
+  var dm=el("div","dims");
+  [s.w+"×"+s.d+"×"+s.h+" "+u.mm,u.wall+": "+s.wall+" "+u.mm].forEach(function(x){dm.appendChild(el("span","pill",x))});p.appendChild(dm);
+  if(s.holes.length){
+    var c=el("div","card");c.appendChild(el("h4",null,u.holes));
+    s.holes.forEach(function(h){var r=el("div","item");r.appendChild(el("div","qty","Ø"+h.dia));
+      var m=el("div");m.appendChild(el("div","nm",h.label||"—"));m.appendChild(el("div","mut",u.faceN[h.side]));r.appendChild(m);c.appendChild(r)});
+    p.appendChild(c);
+  }
+  if(s.notes){var n=el("div","card");n.appendChild(el("p",null,s.notes));p.appendChild(n)}
+  var sc=el("div","card");codeBlock(sc,u.scad,scadFor(s));p.appendChild(sc);
+  three=null;
+}
+function startThree(){
+  var st=$("stage");if(!st||!cur||typeof THREE==="undefined")return;
+  if(three&&three.host===st){three.resize();return}
+  var s=caseSpec(cur);
+  var renderer;try{renderer=new THREE.WebGLRenderer({antialias:true,alpha:true})}catch(e){return}
+  renderer.setPixelRatio(Math.min(devicePixelRatio||1,2));
+  st.insertBefore(renderer.domElement,st.firstChild);
+  var scene=new THREE.Scene(),cam=new THREE.PerspectiveCamera(40,1,1,2000);
+  scene.add(new THREE.AmbientLight(0xffffff,.65));var dl=new THREE.DirectionalLight(0xffffff,.9);dl.position.set(120,200,160);scene.add(dl);
+  var g=new THREE.Group();scene.add(g);
+  var geo=new THREE.BoxGeometry(s.w,s.h,s.d);
+  g.add(new THREE.Mesh(geo,new THREE.MeshStandardMaterial({color:0x2d6f86,transparent:true,opacity:.55,roughness:.5,metalness:.1})));
+  g.add(new THREE.LineSegments(new THREE.EdgesGeometry(geo),new THREE.LineBasicMaterial({color:0x4fe3c1})));
+  var e=.3,mat=new THREE.MeshBasicMaterial({color:0x05080a,side:THREE.DoubleSide});
+  s.holes.forEach(function(h){
+    var m=new THREE.Mesh(new THREE.CircleGeometry(h.dia/2,32),mat);
+    switch(h.side){
+      case"front":m.position.set(h.x,h.y,s.d/2+e);break;
+      case"back":m.position.set(-h.x,h.y,-s.d/2-e);m.rotation.y=Math.PI;break;
+      case"right":m.position.set(s.w/2+e,h.y,h.x);m.rotation.y=Math.PI/2;break;
+      case"left":m.position.set(-s.w/2-e,h.y,-h.x);m.rotation.y=-Math.PI/2;break;
+      case"top":m.position.set(h.x,s.h/2+e,-h.y);m.rotation.x=-Math.PI/2;break;
+      default:m.position.set(h.x,-s.h/2-e,h.y);m.rotation.x=Math.PI/2;
+    }
+    g.add(m);
+  });
+  g.rotation.set(.45,-.6,0);
+  var R=Math.max(s.w,s.h,s.d)*2.6,drag=false,lx=0,ly=0,auto=true;
+  cam.position.set(0,0,R);
+  function resize(){var w=st.clientWidth||300,h=st.clientHeight||300;renderer.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()}
+  st.addEventListener("pointerdown",function(ev){drag=true;auto=false;lx=ev.clientX;ly=ev.clientY;st.style.cursor="grabbing";try{st.setPointerCapture(ev.pointerId)}catch(e){}});
+  st.addEventListener("pointermove",function(ev){if(!drag)return;g.rotation.y+=(ev.clientX-lx)*.01;g.rotation.x=clamp(g.rotation.x+(ev.clientY-ly)*.01,-1.5,1.5);lx=ev.clientX;ly=ev.clientY});
+  var up=function(){drag=false;st.style.cursor="grab"};st.addEventListener("pointerup",up);st.addEventListener("pointercancel",up);
+  var reduce=window.matchMedia&&matchMedia("(prefers-reduced-motion:reduce)").matches;
+  (function loop(){
+    if(!st.isConnected)return;
+    if(st.clientWidth>0){if(auto&&!reduce)g.rotation.y+=.004;renderer.render(scene,cam)}
+    requestAnimationFrame(loop);
+  })();
+  three={host:st,resize:resize};resize();addEventListener("resize",resize);
+}
+
+
+/* ---------- ready-made projects ---------- */
+function B(a,e){return{ar:a,en:e}}
+var READY=[
+{id:"car",cat:"robots",model:"car",title:B("سيارة روبوت تتجنب العوائق","Obstacle-avoiding robot car"),summary:B("سيارة بعجلتين تمشي للأمام، وإذا شافت عائق بحساس الموجات فوق الصوتية تتراجع وتلف.","A two-wheel car that drives forward and, when its ultrasonic sensor sees an obstacle, backs up and turns."),difficulty:"easy",hours:3,
+ board:{name:"Arduino Uno R3",why:B("سهل للمبتدئين، فيه كل المنافذ اللي تحتاجها، ومكتبات ومصادر كثيرة.","Beginner friendly, has all the pins you need, and tons of tutorials."),alternatives:["Arduino Nano","ESP32 DevKit"]},
+ parts:[{name:"Arduino Uno R3",qty:1,price_usd:8,note:""},{name:"L298N motor driver",qty:1,price_usd:3,note:B("يشغّل المحركين","Drives both motors")},{name:"HC-SR04 ultrasonic sensor",qty:1,price_usd:2,note:B("عيون السيارة","The car's eyes")},{name:"2WD chassis + 2 gear motors + wheels",qty:1,price_usd:10,note:B("شاسيه جاهز","Ready chassis kit")},{name:"2×18650 battery holder",qty:1,price_usd:3,note:B("بطاريتين 18650 = 7.4 فولت","Two 18650 cells = 7.4V")},{name:"Jumper wires",qty:1,price_usd:3,note:B("طقم أسلاك","Wire set")}],
+ wiring:[{from:"Arduino D5",to:"L298N IN1",note:B("المحرك الأيسر","Left motor")},{from:"Arduino D6",to:"L298N IN2",note:""},{from:"Arduino D9",to:"L298N IN3",note:B("المحرك الأيمن","Right motor")},{from:"Arduino D10",to:"L298N IN4",note:""},{from:"L298N OUT1/OUT2",to:B("المحرك الأيسر","Left motor"),note:""},{from:"L298N OUT3/OUT4",to:B("المحرك الأيمن","Right motor"),note:""},{from:"HC-SR04 TRIG",to:"Arduino D7",note:""},{from:"HC-SR04 ECHO",to:"Arduino D8",note:""},{from:"HC-SR04 VCC / GND",to:"Arduino 5V / GND",note:""},{from:"Battery +",to:"L298N 12V + Arduino VIN",note:B("تأكد من القطبية","Check polarity")},{from:"Battery −",to:"L298N GND + Arduino GND",note:B("أرضي مشترك","Common ground")}],
+ steps:[B("ثبّت المحركين والعجلات على الشاسيه.","Mount the motors and wheels on the chassis."),B("ركّب L298N والأردوينو على الشاسيه بدبابيس أو شريط لاصق.","Fix the L298N and Arduino on the chassis."),B("وصّل المحركات بمخارج L298N.","Wire the motors to the L298N outputs."),B("وصّل أرجل التحكم والحساس حسب جدول التوصيل.","Wire control pins and the sensor as in the table."),B("ارفع الكود وجرّب والسيارة مرفوعة عن الأرض أول مرة.","Upload the code and test with the car lifted off the ground first.")],
+ code:{language:"cpp",text:"const int IN1=5, IN2=6, IN3=9, IN4=10;\nconst int TRIG=7, ECHO=8;\n\nvoid setup() {\n  pinMode(IN1,OUTPUT); pinMode(IN2,OUTPUT);\n  pinMode(IN3,OUTPUT); pinMode(IN4,OUTPUT);\n  pinMode(TRIG,OUTPUT); pinMode(ECHO,INPUT);\n}\n\nlong distanceCm() {\n  digitalWrite(TRIG,LOW); delayMicroseconds(2);\n  digitalWrite(TRIG,HIGH); delayMicroseconds(10);\n  digitalWrite(TRIG,LOW);\n  long t = pulseIn(ECHO,HIGH,25000);\n  return t ? t/58 : 400;\n}\n\nvoid drive(int a,int b,int c,int d) {\n  digitalWrite(IN1,a); digitalWrite(IN2,b);\n  digitalWrite(IN3,c); digitalWrite(IN4,d);\n}\n\nvoid loop() {\n  if (distanceCm() < 20) {\n    drive(0,0,0,0); delay(100);       // stop\n    drive(0,1,0,1); delay(300);       // back up\n    drive(1,0,0,1); delay(400);       // turn\n    drive(0,0,0,0);\n  } else {\n    drive(1,0,1,0);                   // forward\n  }\n  delay(30);\n}"},
+ case:{w:110,d:70,h:38,wall:2,holes:[{side:"front",x:-14,y:0,dia:16,label:B("عين الحساس اليسار","Sensor eye left")},{side:"front",x:14,y:0,dia:16,label:B("عين الحساس اليمين","Sensor eye right")},{side:"back",x:0,y:0,dia:11,label:"USB"},{side:"left",x:0,y:-8,dia:6,label:B("خروج أسلاك المحرك","Motor wires")},{side:"right",x:0,y:-8,dia:6,label:B("خروج أسلاك المحرك","Motor wires")}],notes:B("علبة تغطي الإلكترونيات فوق الشاسيه. الفتحتين الأماميتين لعيون HC-SR04.","Covers the electronics on top of the chassis. The two front holes fit the HC-SR04 eyes.")},
+ tips:[B("اعتمد 7.4 فولت للبطارية ولا تتجاوز 12 فولت على L298N.","Keep the battery at 7.4V; never exceed 12V on the L298N."),B("إذا دارت السيارة بالعكس بدّل أسلاك المحرك.","If a wheel spins the wrong way, swap that motor's two wires.")]},
+
+{id:"line",cat:"robots",model:"line",title:B("روبوت يتتبع الخط","Line-following robot"),summary:B("حساسين أشعة تحت الحمراء يتتبعون خط أسود على الأرض ويصححون المسار.","Two IR sensors follow a black line on the floor and correct the path."),difficulty:"medium",hours:4,
+ board:{name:"Arduino Uno R3",why:B("يكفي لحساسين ومحركين وسهل تعديل الكود.","Plenty for two sensors and two motors, easy to tweak."),alternatives:["Arduino Nano"]},
+ parts:[{name:"Arduino Uno R3",qty:1,price_usd:8,note:""},{name:"L298N motor driver",qty:1,price_usd:3,note:""},{name:"TCRT5000 IR sensor module",qty:2,price_usd:2,note:B("يتعرف على الخط الأسود","Detects the black line")},{name:"2WD chassis kit",qty:1,price_usd:10,note:""},{name:"2×18650 battery holder",qty:1,price_usd:3,note:""}],
+ wiring:[{from:"Arduino D5 / D6",to:"L298N IN1 / IN2",note:B("المحرك الأيسر","Left motor")},{from:"Arduino D9 / D10",to:"L298N IN3 / IN4",note:B("المحرك الأيمن","Right motor")},{from:"Left IR OUT",to:"Arduino D2",note:""},{from:"Right IR OUT",to:"Arduino D3",note:""},{from:"IR VCC / GND",to:"Arduino 5V / GND",note:""},{from:"Battery −",to:"L298N GND + Arduino GND",note:B("أرضي مشترك","Common ground")}],
+ steps:[B("ثبّت الحساسين أمام الروبوت قريبين من الأرض (٥–١٠ مم).","Mount both sensors at the front, 5–10 mm above the floor."),B("وصّل الحساسات والمحركات حسب الجدول.","Wire sensors and motors as in the table."),B("ارسم خط أسود بشريط لاصق على أرضية فاتحة.","Lay black tape on a light floor."),B("اضبط حساسية الحساس بالبراغي الصغير حتى يتعرف على الخط.","Tune each sensor's trimmer until it detects the line."),B("ارفع الكود وجرّب.","Upload the code and test.")],
+ code:{language:"cpp",text:"const int IN1=5, IN2=6, IN3=9, IN4=10;\nconst int LEFT_S=2, RIGHT_S=3;\nconst int LINE=HIGH;   // change to LOW if your module is inverted\n\nvoid setup() {\n  pinMode(IN1,OUTPUT); pinMode(IN2,OUTPUT);\n  pinMode(IN3,OUTPUT); pinMode(IN4,OUTPUT);\n  pinMode(LEFT_S,INPUT); pinMode(RIGHT_S,INPUT);\n}\n\nvoid drive(int a,int b,int c,int d) {\n  digitalWrite(IN1,a); digitalWrite(IN2,b);\n  digitalWrite(IN3,c); digitalWrite(IN4,d);\n}\n\nvoid loop() {\n  bool l = digitalRead(LEFT_S)==LINE;\n  bool r = digitalRead(RIGHT_S)==LINE;\n  if (!l && !r)      drive(1,0,1,0);  // straight\n  else if (l && !r)  drive(0,0,1,0);  // steer left\n  else if (!l && r)  drive(1,0,0,0);  // steer right\n  else               drive(0,0,0,0);  // both on line: stop\n}"},
+ case:{w:100,d:65,h:35,wall:2,holes:[{side:"front",x:-18,y:-8,dia:8,label:B("حساس يسار","Left sensor")},{side:"front",x:18,y:-8,dia:8,label:B("حساس يمين","Right sensor")},{side:"back",x:0,y:0,dia:11,label:"USB"}],notes:B("علبة قريبة من الأرض، الحساسات تطلع من الأسفل أو الأمام.","Low case; the sensors poke out the front or underside.")},
+ tips:[B("الإضاءة الشديدة تخرب قراءة الحساس.","Strong light can disturb the IR reading."),B("قلّل السرعة بـ PWM إذا طلع الروبوت عن الخط.","Lower the speed with PWM if it leaves the line.")]},
+
+{id:"plant",cat:"home",model:"plant",title:B("منبّه سقي النبات","Plant watering alert"),summary:B("حساس رطوبة يقرأ التربة، وإذا نشفت يضيء LED أحمر ويصفّر البازر.","A moisture sensor reads the soil; when it's dry a red LED lights and a buzzer beeps."),difficulty:"easy",hours:2,
+ board:{name:"ESP32 DevKit",why:B("يشتغل على 3.3 فولت مثل الحساس، وتقدر لاحقًا تضيف واي فاي وإشعارات.","Runs at 3.3V like the sensor, and you can add Wi-Fi alerts later."),alternatives:["Arduino Uno","Raspberry Pi Pico"]},
+ parts:[{name:"ESP32 DevKit",qty:1,price_usd:7,note:""},{name:"Capacitive soil moisture sensor v1.2",qty:1,price_usd:2,note:B("أفضل من النوع المقاوم لأنه ما يتآكل","Doesn't corrode like resistive ones")},{name:"Red LED",qty:1,price_usd:0.1,note:""},{name:"220Ω resistor",qty:1,price_usd:0.1,note:""},{name:"Active buzzer 3.3V",qty:1,price_usd:1,note:""},{name:"Breadboard + jumpers",qty:1,price_usd:4,note:""}],
+ wiring:[{from:"Sensor VCC",to:"ESP32 3V3",note:""},{from:"Sensor GND",to:"ESP32 GND",note:""},{from:"Sensor AOUT",to:"ESP32 GPIO34",note:B("دخل تناظري","Analog input")},{from:"GPIO2",to:"220Ω → LED + → LED − → GND",note:""},{from:"GPIO4",to:"Buzzer +",note:""},{from:"Buzzer −",to:"GND",note:""}],
+ steps:[B("ركّب الـ ESP32 على البريدبورد.","Seat the ESP32 on the breadboard."),B("وصّل الحساس بالأرجل الثلاث.","Connect the sensor's three pins."),B("وصّل LED مع المقاومة والبازر.","Add the LED with its resistor and the buzzer."),B("اقرأ القيمة والحساس في الهواء ثم في كاس ماء وسجّل الرقمين.","Read the value in air, then in water, and note both numbers."),B("عدّل DRY_LIMIT في الكود حسب قراءاتك.","Set DRY_LIMIT in the code from your readings.")],
+ code:{language:"cpp",text:"const int SENSOR=34, LED=2, BUZZER=4;\nconst int DRY_LIMIT=2800;   // calibrate: higher = drier\n\nvoid setup() {\n  Serial.begin(115200);\n  pinMode(LED,OUTPUT);\n  pinMode(BUZZER,OUTPUT);\n}\n\nvoid loop() {\n  int v = analogRead(SENSOR);\n  Serial.println(v);\n  if (v > DRY_LIMIT) {\n    digitalWrite(LED,HIGH);\n    digitalWrite(BUZZER,HIGH); delay(150);\n    digitalWrite(BUZZER,LOW);\n  } else {\n    digitalWrite(LED,LOW);\n  }\n  delay(1000);\n}"},
+ case:{w:70,d:50,h:25,wall:2,holes:[{side:"top",x:-15,y:0,dia:5,label:"LED"},{side:"top",x:15,y:0,dia:6,label:"Buzzer"},{side:"back",x:0,y:0,dia:10,label:"USB"},{side:"front",x:0,y:0,dia:8,label:B("كابل الحساس","Sensor cable")}],notes:B("علبة صغيرة تجلس جنب الأصيص، والحساس يطلع بالكابل.","Small box that sits beside the pot; the sensor exits on its cable.")},
+ tips:[B("لا تغمر رأس الحساس الإلكتروني بالماء، فقط الجزء السفلي.","Don't submerge the electronics end of the sensor; only the lower part goes in soil."),B("لإشعارات واتساب لاحقًا استخدم واي فاي الـ ESP32.","For phone alerts later, use the ESP32's Wi-Fi.")]},
+
+{id:"thermo",cat:"home",model:"thermo",title:B("شاشة حرارة ورطوبة","Temp & humidity display"),summary:B("حساس DHT22 يعرض الحرارة والرطوبة على شاشة OLED صغيرة.","A DHT22 sensor shows temperature and humidity on a small OLED."),difficulty:"easy",hours:2,
+ board:{name:"Arduino Uno R3",why:B("مكتبات DHT وOLED جاهزة وأمثلة كثيرة.","Ready libraries for DHT and OLED with plenty of examples."),alternatives:["Arduino Nano","ESP32 DevKit"]},
+ parts:[{name:"Arduino Uno R3",qty:1,price_usd:8,note:""},{name:"DHT22 sensor module",qty:1,price_usd:4,note:""},{name:"SSD1306 0.96\" I2C OLED",qty:1,price_usd:4,note:""},{name:"Breadboard + jumpers",qty:1,price_usd:4,note:""}],
+ wiring:[{from:"DHT22 VCC / GND",to:"5V / GND",note:""},{from:"DHT22 DATA",to:"Arduino D2",note:""},{from:"OLED VCC / GND",to:"5V / GND",note:B("بعض الشاشات 3.3 فولت فقط، تأكد","Some OLEDs are 3.3V only, check")},{from:"OLED SDA",to:"Arduino A4",note:""},{from:"OLED SCL",to:"Arduino A5",note:""}],
+ steps:[B("ثبّت المكتبات: DHT sensor library وAdafruit SSD1306 وAdafruit GFX.","Install libraries: DHT sensor, Adafruit SSD1306, Adafruit GFX."),B("وصّل الحساس والشاشة.","Wire the sensor and the screen."),B("ارفع الكود.","Upload the code."),B("إذا الشاشة ما اشتغلت جرّب العنوان 0x3D بدل 0x3C.","If the screen stays blank try address 0x3D instead of 0x3C.")],
+ code:{language:"cpp",text:"#include <Wire.h>\n#include <Adafruit_GFX.h>\n#include <Adafruit_SSD1306.h>\n#include <DHT.h>\n\nDHT dht(2, DHT22);\nAdafruit_SSD1306 oled(128, 64, &Wire, -1);\n\nvoid setup() {\n  dht.begin();\n  oled.begin(SSD1306_SWITCHCAPVCC, 0x3C);\n  oled.setTextColor(SSD1306_WHITE);\n}\n\nvoid loop() {\n  float t = dht.readTemperature();\n  float h = dht.readHumidity();\n  oled.clearDisplay();\n  oled.setTextSize(2);\n  oled.setCursor(0,8);  oled.print(t,1); oled.print(\" C\");\n  oled.setCursor(0,38); oled.print(h,0); oled.print(\" %\");\n  oled.display();\n  delay(2000);\n}"},
+ case:{w:75,d:45,h:30,wall:2,holes:[{side:"front",x:0,y:2,dia:20,label:B("نافذة الشاشة","Screen window")},{side:"left",x:0,y:0,dia:8,label:B("تهوية الحساس","Sensor vent")},{side:"back",x:0,y:0,dia:11,label:"USB"}],notes:B("نافذة الشاشة دائرية للتقريب، عدّلها إلى مستطيل في OpenSCAD.","The screen window is round as an approximation; change it to a rectangle in OpenSCAD.")},
+ tips:[B("ابعد الحساس عن حرارة الأردوينو عشان القراءة تكون صحيحة.","Keep the sensor away from the Arduino's heat for accurate readings.")]},
+
+{id:"ring",cat:"wear",model:"ring",title:B("خاتم مؤقت يهتز","Vibrating timer ring"),summary:B("تضغط الزر فيبدأ مؤقت، وعند نهايته يهتز الخاتم بصمت.","Press the button to start a timer; at the end the ring buzzes silently."),difficulty:"medium",hours:3,
+ board:{name:"Seeed XIAO RP2040",why:B("صغيرة جدًا وتتحمل البطارية الصغيرة وتشتغل بـ Arduino IDE.","Tiny, runs from a small battery, works with the Arduino IDE."),alternatives:["Seeed XIAO SAMD21","ESP32-C3 Mini"]},
+ parts:[{name:"Seeed XIAO RP2040",qty:1,price_usd:6,note:""},{name:"Coin vibration motor 3V",qty:1,price_usd:1,note:""},{name:"2N2222 transistor",qty:1,price_usd:0.2,note:B("يشغّل المحرك","Switches the motor")},{name:"1kΩ resistor",qty:1,price_usd:0.1,note:""},{name:"1N4148 diode",qty:1,price_usd:0.1,note:B("حماية من ارتداد المحرك","Flyback protection")},{name:"Tactile button",qty:1,price_usd:0.3,note:""},{name:"3.7V 100mAh LiPo",qty:1,price_usd:4,note:""}],
+ wiring:[{from:"Button",to:"XIAO D1 and GND",note:B("INPUT_PULLUP","INPUT_PULLUP")},{from:"XIAO D2",to:"1kΩ → 2N2222 base",note:""},{from:"2N2222 emitter",to:"GND",note:""},{from:"2N2222 collector",to:"Motor −",note:""},{from:"Motor +",to:"XIAO 3V3",note:""},{from:"1N4148",to:B("بالتوازي مع المحرك (الخط نحو +)","Across the motor (stripe to +)"),note:""}],
+ steps:[B("جرّب الدائرة على بريدبورد قبل اللحام.","Prototype on a breadboard before soldering."),B("ارفع الكود وتأكد أن المحرك يهتز بعد الضغط.","Upload and confirm the motor buzzes after pressing."),B("ابدأ باللحام على لوحة صغيرة وركّب البطارية.","Solder on a small board and add the battery."),B("اطبع الحلقة بقياس إصبعك واحشر الإلكترونيات في الجزء العلوي.","Print the band to your finger size and fit the electronics in the top housing.")],
+ code:{language:"cpp",text:"const int BUTTON=D1, MOTOR=D2;\nconst unsigned long TIMER_MS = 25UL*60UL*1000UL; // 25 minutes\n\nvoid setup() {\n  pinMode(BUTTON,INPUT_PULLUP);\n  pinMode(MOTOR,OUTPUT);\n}\n\nvoid buzz(int times) {\n  for (int i=0;i<times;i++) {\n    digitalWrite(MOTOR,HIGH); delay(300);\n    digitalWrite(MOTOR,LOW);  delay(200);\n  }\n}\n\nvoid loop() {\n  if (digitalRead(BUTTON)==LOW) {\n    buzz(1);                 // started\n    delay(TIMER_MS);\n    buzz(4);                 // time is up\n  }\n}"},
+ case:{w:28,d:22,h:12,wall:1.6,holes:[{side:"top",x:0,y:0,dia:6,label:B("الزر","Button")},{side:"front",x:0,y:0,dia:9,label:"USB-C"}],notes:B("هذا بيت الإلكترونيات فقط، حلقة الإصبع تنطبع لوحدها بقياسك.","This is only the electronics housing; print the finger band separately to your size.")},
+ tips:[B("لا تشحن البطارية بدون دائرة شحن LiPo.","Never charge the LiPo without a charger circuit."),B("استخدم نوع CNC صغير لتخفيف حجم العلبة.","Use thin walls (1.6 mm) to keep it small.")]},
+
+{id:"react",cat:"games",model:"react",title:B("لعبة سرعة ردة الفعل","Reaction speed game"),summary:B("يضيء LED عشوائي وتضغط الزر المطابق بأسرع ما تقدر، ويطلع زمنك.","A random LED lights up; hit the matching button as fast as you can and see your time."),difficulty:"easy",hours:2,
+ board:{name:"Arduino Uno R3",why:B("منافذ كافية للأزرار والأضواء بدون تعقيد.","Enough pins for buttons and LEDs without fuss."),alternatives:["Arduino Nano"]},
+ parts:[{name:"Arduino Uno R3",qty:1,price_usd:8,note:""},{name:"5mm LEDs (red, yellow, green)",qty:3,price_usd:0.3,note:""},{name:"220Ω resistors",qty:3,price_usd:0.3,note:""},{name:"Push buttons 12mm",qty:3,price_usd:1.5,note:""},{name:"Active buzzer",qty:1,price_usd:1,note:""},{name:"Breadboard + jumpers",qty:1,price_usd:4,note:""}],
+ wiring:[{from:"D2 → 220Ω → LED red → GND",to:"",note:""},{from:"D3 → 220Ω → LED yellow → GND",to:"",note:""},{from:"D4 → 220Ω → LED green → GND",to:"",note:""},{from:"Button red",to:"D5 and GND",note:"INPUT_PULLUP"},{from:"Button yellow",to:"D6 and GND",note:""},{from:"Button green",to:"D7 and GND",note:""},{from:"Buzzer +",to:"D8",note:""},{from:"Buzzer −",to:"GND",note:""}],
+ steps:[B("ركّب الأضواء مع المقاومات.","Place the LEDs with resistors."),B("ركّب الأزرار وكل زر على رجل وأرضي.","Add each button between its pin and GND."),B("وصّل البازر.","Wire the buzzer."),B("ارفع الكود وافتح Serial Monitor لترى زمنك.","Upload, open the Serial Monitor to see your time.")],
+ code:{language:"cpp",text:"const int LEDS[3]    = {2,3,4};\nconst int BUTTONS[3] = {5,6,7};\nconst int BUZZER = 8;\n\nvoid setup() {\n  Serial.begin(9600);\n  for (int i=0;i<3;i++) {\n    pinMode(LEDS[i],OUTPUT);\n    pinMode(BUTTONS[i],INPUT_PULLUP);\n  }\n  pinMode(BUZZER,OUTPUT);\n  randomSeed(analogRead(A0));\n}\n\nvoid loop() {\n  delay(random(1000,4000));\n  int target = random(0,3);\n  digitalWrite(LEDS[target],HIGH);\n  unsigned long start = millis();\n  while (digitalRead(BUTTONS[target])==HIGH) { }   // wait for press\n  unsigned long t = millis()-start;\n  digitalWrite(LEDS[target],LOW);\n  Serial.print(\"Reaction: \"); Serial.print(t); Serial.println(\" ms\");\n  tone(BUZZER,1000,100);\n}"},
+ case:{w:100,d:70,h:35,wall:2,holes:[{side:"top",x:-25,y:18,dia:5,label:"LED red"},{side:"top",x:0,y:18,dia:5,label:"LED yellow"},{side:"top",x:25,y:18,dia:5,label:"LED green"},{side:"top",x:-25,y:-12,dia:12,label:"Button red"},{side:"top",x:0,y:-12,dia:12,label:"Button yellow"},{side:"top",x:25,y:-12,dia:12,label:"Button green"},{side:"back",x:0,y:0,dia:11,label:"USB"}],notes:B("الأضواء بالصف الخلفي والأزرار بالأمامي، ويفضل ترتيبها بنفس الألوان.","LEDs in the back row, buttons in the front, matching colors.")},
+ tips:[B("اللعبة ما تقيس الضغط الخاطئ، تقدر تضيف عقوبة بإيقاف النتيجة.","The game doesn't penalise wrong buttons yet; you can add that.")]},
+
+{id:"blink",cat:"learn",model:"blink",title:B("LED يضيء بالزر","Button-controlled LED"),summary:B("أول مشروع: ضغطة على الزر تشغّل أو تطفي الـ LED.","Your first project: each button press toggles an LED."),difficulty:"easy",hours:1,
+ board:{name:"Arduino Uno R3",why:B("أشهر بورد للتعلم ومعه أكبر دعم.","The classic learning board with the biggest community."),alternatives:["Arduino Nano","Raspberry Pi Pico"]},
+ parts:[{name:"Arduino Uno R3",qty:1,price_usd:8,note:""},{name:"5mm LED",qty:1,price_usd:0.1,note:""},{name:"220Ω resistor",qty:1,price_usd:0.1,note:B("يحمي الـ LED","Protects the LED")},{name:"Push button",qty:1,price_usd:0.3,note:""},{name:"Half-size breadboard",qty:1,price_usd:3,note:""},{name:"Jumper wires",qty:1,price_usd:2,note:""}],
+ wiring:[{from:"Arduino D8",to:"220Ω → LED anode (long leg)",note:""},{from:"LED cathode (short leg)",to:"GND",note:""},{from:"Button leg 1",to:"Arduino D2",note:""},{from:"Button leg 2",to:"GND",note:B("نستخدم INPUT_PULLUP","We use INPUT_PULLUP")}],
+ steps:[B("ركّب الـ LED على البريدبورد: الرجل الطويلة للمقاومة.","Place the LED: long leg toward the resistor."),B("وصّل المقاومة بـ D8.","Connect the resistor to D8."),B("ركّب الزر ووصله بـ D2 والأرضي.","Add the button to D2 and GND."),B("ارفع الكود واضغط الزر.","Upload and press the button.")],
+ code:{language:"cpp",text:"const int LED=8, BTN=2;\nbool on=false, last=HIGH;\n\nvoid setup() {\n  pinMode(LED,OUTPUT);\n  pinMode(BTN,INPUT_PULLUP);\n}\n\nvoid loop() {\n  bool now = digitalRead(BTN);\n  if (last==HIGH && now==LOW) {   // new press\n    on = !on;\n    digitalWrite(LED,on);\n    delay(30);                    // debounce\n  }\n  last = now;\n}"},
+ case:{w:70,d:55,h:30,wall:2,holes:[{side:"top",x:-12,y:0,dia:5,label:"LED"},{side:"top",x:12,y:0,dia:7,label:B("الزر","Button")},{side:"back",x:0,y:0,dia:11,label:"USB"}],notes:B("علبة بسيطة لأول مشروع.","A simple box for your first build.")},
+ tips:[B("إذا ما اشتغل الـ LED اعكس اتجاهه.","If the LED doesn't light, flip it around.")]},
+
+{id:"wind",cat:"models",model:"wind",title:B("مجسم توربين رياح","Wind turbine model"),summary:B("مروحة تدير محركًا صغيرًا كمولّد فيضيء LED، ويقيس الأردوينو الجهد.","A fan spins a small motor as a generator to light an LED; an Arduino reads the voltage."),difficulty:"medium",hours:4,
+ board:{name:"Arduino Uno R3",why:B("اختياري، فقط لقياس الجهد وعرضه.","Optional, only to measure and print the voltage."),alternatives:["Arduino Nano"]},
+ parts:[{name:"Small DC motor (3–6V) as generator",qty:1,price_usd:2,note:B("كل ما كان أخف كان أفضل","Lighter is better")},{name:"1N5819 Schottky diodes",qty:4,price_usd:1,note:B("قنطرة تقويم","Bridge rectifier")},{name:"100µF capacitor",qty:1,price_usd:0.2,note:""},{name:"LED + 220Ω",qty:1,price_usd:0.2,note:""},{name:"10kΩ resistors (voltage divider)",qty:2,price_usd:0.2,note:B("لقياس الجهد","For measuring")},{name:"3D-printed blades and tower",qty:1,price_usd:3,note:B("طباعة ثلاثية الأبعاد","3D printed")}],
+ wiring:[{from:"Motor terminals",to:"Bridge AC inputs",note:""},{from:"Bridge DC +",to:"Capacitor + and LED branch",note:""},{from:"LED branch",to:"220Ω → LED → Bridge DC −",note:""},{from:"Bridge DC +",to:"10k → A0 → 10k → GND",note:B("مقسّم جهد","Voltage divider")}],
+ steps:[B("اطبع الشفرات والبرج بحسب أبعاد العلبة.","Print blades and tower."),B("ثبّت المحرك أعلى البرج والشفرات على محوره.","Mount the motor on top and the blades on its shaft."),B("لحم القنطرة والمكثف والـ LED.","Solder the rectifier, capacitor and LED."),B("انفخ بمروحة أو سشوار على الحرارة المنخفضة وراقب الجهد.","Use a desk fan and watch the voltage.")],
+ code:{language:"cpp",text:"void setup() {\n  Serial.begin(9600);\n}\n\nvoid loop() {\n  int raw = analogRead(A0);\n  float volts = raw * 5.0 / 1023.0 * 2.0;  // x2: 10k/10k divider\n  Serial.print(\"Voltage: \");\n  Serial.print(volts, 2);\n  Serial.println(\" V\");\n  delay(500);\n}"},
+ case:{w:100,d:100,h:25,wall:2.4,holes:[{side:"top",x:0,y:0,dia:8,label:B("قاعدة العمود","Pole socket")},{side:"front",x:25,y:0,dia:5,label:"LED"},{side:"back",x:0,y:0,dia:11,label:"USB"}],notes:B("قاعدة ثقيلة وعريضة تثبّت البرج.","A wide, heavy base to steady the tower.")},
+ tips:[B("اجعل الشفرات متساوية الوزن لتجنب الاهتزاز.","Keep the blades equal in weight to avoid wobble.")]}
+];
+
+function M(c,o){var m=new THREE.MeshStandardMaterial({color:c,roughness:.55,metalness:.1});if(o)for(var k in o)m[k]=o[k];return m}
+function bx(w,h,d,c,x,y,z,o){var m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),M(c,o));m.position.set(x||0,y||0,z||0);return m}
+function cy(r,h,c,x,y,z,rx,rz,o){var m=new THREE.Mesh(new THREE.CylinderGeometry(r,r,h,28),M(c,o));m.position.set(x||0,y||0,z||0);m.rotation.x=rx||0;m.rotation.z=rz||0;return m}
+function sp(r,c,x,y,z){var m=new THREE.Mesh(new THREE.SphereGeometry(r,20,16),M(c));m.position.set(x||0,y||0,z||0);return m}
+function tr(R,r,c,x,y,z,rx){var m=new THREE.Mesh(new THREE.TorusGeometry(R,r,16,40),M(c));m.position.set(x||0,y||0,z||0);m.rotation.x=rx||0;return m}
+function glow(c){return{emissive:c,emissiveIntensity:.8}}
+function buildModel(k){
+  var g=new THREE.Group(),h=Math.PI/2;
+  if(k==="car"||k==="line"){
+    g.add(bx(90,5,60,0x2d6fdb,0,0,0));
+    g.add(cy(14,8,0x15181c,-49,-2,-8,0,h));g.add(cy(14,8,0x15181c,49,-2,-8,0,h));
+    g.add(sp(5,0xcccccc,0,-8,24));
+    g.add(bx(32,3,22,0x1e8a4c,-10,4,-6));g.add(bx(20,8,14,0x20252b,20,6,-14));
+    if(k==="car"){g.add(bx(44,14,3,0x1e8a4c,0,10,30));g.add(cy(7,10,0xc0c8d0,-11,10,33,h,0));g.add(cy(7,10,0xc0c8d0,11,10,33,h,0))}
+    else{g.add(bx(8,4,8,0x111111,-12,-4,34));g.add(bx(8,4,8,0x111111,12,-4,34));g.add(bx(4,2,40,0xdddddd,0,-12.5,0,{opacity:.0,transparent:true}))}
+  }else if(k==="plant"){
+    g.add(new THREE.Mesh(new THREE.CylinderGeometry(22,15,26,28),M(0xb5651d)));
+    var sl=cy(21,2,0x3b2a1a,0,12,0);g.add(sl);
+    g.add(cy(1.5,30,0x2fa35b,0,27,0));
+    var l1=sp(8,0x35c46b,9,40,0);l1.scale.set(1.8,.4,1);g.add(l1);var l2=sp(8,0x35c46b,-9,32,0);l2.scale.set(1.8,.4,1);g.add(l2);
+    g.add(bx(7,34,1.5,0x14a06b,14,4,8));g.add(bx(12,8,6,0x20252b,14,24,8));g.add(sp(2.2,0xff4d4d,14,24,12));
+  }else if(k==="thermo"){
+    g.add(bx(70,45,25,0xdfe6ec));g.add(bx(52,28,1,0x0b1a22,0,3,13,glow(0x0a3a4a)));
+    g.add(bx(24,4,1,0x4fe3c1,-10,8,14,glow(0x4fe3c1)));g.add(bx(18,4,1,0x4fe3c1,-13,-2,14,glow(0x4fe3c1)));
+    g.add(bx(10,10,6,0x20252b,20,-14,14));
+  }else if(k==="ring"){
+    g.add(tr(18,5,0x2f3a46,0,0,0,0));g.add(bx(18,8,12,0x4fe3c1,0,22,0));g.add(sp(3,0xffb454,0,28,0));
+  }else if(k==="react"){
+    g.add(bx(90,14,60,0x39424d));
+    [[-25,0xff4d4d],[0,0xffd24d],[25,0x4dff88]].forEach(function(a){
+      g.add(cy(4,4,a[1],a[0],9,-16,0,0,glow(a[1])));g.add(cy(10,6,a[1],a[0],10,12,0,0));g.add(cy(7,2,0x20252b,a[0],13.5,12));
+    });
+  }else if(k==="blink"){
+    g.add(bx(80,6,50,0xf2f2ee));
+    g.add(cy(4,8,0xff4d4d,-18,7,-6,0,0,glow(0xff4d4d)));g.add(sp(4,0xff4d4d,-18,11,-6));
+    g.add(bx(16,3,3,0xd9b26f,0,4.5,10));g.add(bx(10,6,10,0x20252b,26,6,0));g.add(cy(3,3,0x999999,26,10,0));
+    g.add(bx(30,2,2,0x4d8bff,-8,4,-18));g.add(bx(2,2,22,0xff9f43,14,4,-6));
+  }else if(k==="wind"){
+    g.add(cy(32,6,0x39424d,0,-40,0));g.add(cy(3.5,80,0xdfe6ec,0,0,0));g.add(sp(7,0xdfe6ec,0,42,0));
+    g.add(sp(3,0xff4d4d,20,-34,8));
+    var hub=new THREE.Group();hub.position.set(0,42,9);g.add(hub);
+    for(var i=0;i<3;i++){var bg=new THREE.Group();bg.rotation.z=i*2*Math.PI/3;bg.add(bx(6,34,1.6,0xf5f7fa,0,18,0));hub.add(bg)}
+  }
+  return g;
+}
+var thumbs={};
+function makeThumbs(){
+  if(typeof THREE==="undefined")return;
+  var r;try{r=new THREE.WebGLRenderer({antialias:true,alpha:true,preserveDrawingBuffer:true})}catch(e){return}
+  r.setSize(360,260,false);
+  READY.forEach(function(p){
+    try{
+      var sc=new THREE.Scene(),cam=new THREE.PerspectiveCamera(36,360/260,1,3000);
+      sc.add(new THREE.AmbientLight(0xffffff,.7));var dl=new THREE.DirectionalLight(0xffffff,.9);dl.position.set(120,200,160);sc.add(dl);
+      var g=buildModel(p.model);g.rotation.set(.5,-.7,0);sc.add(g);
+      var bs=new THREE.Box3().setFromObject(g).getBoundingSphere(new THREE.Sphere());
+      var c=bs.center;cam.position.set(c.x,c.y,c.z+bs.radius*2.7);cam.lookAt(c);
+      r.render(sc,cam);thumbs[p.id]=r.domElement.toDataURL("image/png");
+    }catch(e){}
+  });
+  r.dispose();
+}
+function drawReady(){
+  $("readyT").textContent=t().ready;var box=$("rg");box.textContent="";
+  READY.forEach(function(p){
+    var b=el("button","rc");b.type="button";
+    var th=el("div","th");var IMG=/سيارة|روبوت|car|robot/i.test(p.title)?"img/robot.webp":/نبات|رطوبة|plant/i.test(p.title)?"img/plant.webp":/طقس|حرارة|weather/i.test(p.title)?"img/weather.webp":null;if(IMG){var im0=document.createElement("img");im0.src=IMG;im0.alt="";im0.loading="lazy";th.appendChild(im0)}else if(thumbs[p.id]){var im=document.createElement("img");im.src=thumbs[p.id];im.alt="";th.appendChild(im)}b.appendChild(th);
+    var tx=el("div","tx");tx.appendChild(el("b",null,str(p.title)));tx.appendChild(el("span",null,t().cats[p.cat]));b.appendChild(tx);
+    b.onclick=function(){cur=p;$("q").value=str(p.title);showErr("");$("load").style.display="none";render(cur);$("res").scrollIntoView({behavior:"smooth"})};
+    box.appendChild(b);
+  });
+}
+makeThumbs();
+
+/* ---------- boot ---------- */
+$("langBtn").onclick=function(){lang=lang==="ar"?"en":"ar";try{localStorage.setItem("gl-lang",lang)}catch(e){}applyLang()};
+$("go").onclick=generate;
+$("q").addEventListener("keydown",function(e){if(e.key==="Enter"&&(e.ctrlKey||e.metaKey))generate()});
+applyLang();
+})();
+</script>
+</body>
+</html>

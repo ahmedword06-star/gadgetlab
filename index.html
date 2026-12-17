@@ -189,7 +189,7 @@ ar:{title:"صف جهازك",sub:"وش تشتري، توصيل البريدبور
  hint:"اسحب لتدوير المجسم",proj:"مشاريعي",offl:"افتح أي مشروع جاهز من الأسفل: المشتريات والتوصيل والكود والمجسم 3D.",ready:"مجسمات جاهزة",load:["أحلل فكرتك…","أختار القطع والبورد…","أكتب الكود…","أصمم العلبة…"],
  err:"ما قدرت أجهز المشروع. جرّب مرة ثانية أو بسّط الوصف.",nosample:"هذه الميزة تحتاج تفتح الصفحة من تطبيق كلود.",
  disc:"المشروع مولّد بالذكاء الاصطناعي: راجع الجهد والتوصيلات وأرقام الأرجل في ورقة بيانات كل قطعة قبل التشغيل. الأسعار تقريبية.",
- finalLoad:"أرسم الشكل النهائي للجهاز مع القطع المركبة فيه…",finalRegen:"صورة جديدة",finalDl:"تنزيل الصورة",finalNote:"الشكل النهائي المتوقع للجهاز بعد التركيب، والقطع مركبة في أماكنها. صورة توضيحية مولّدة، الشكل الفعلي قد يختلف شوي.",finalFail:"ما قدرت أولّد الصورة الحين، هذا مجسم توضيحي للجهاز والقطع المركبة فيه:",finalComps:"القطع المركبة فيه",faceN:{front:"أمام",back:"خلف",left:"يسار",right:"يمين",top:"أعلى",bottom:"أسفل"},lvl:{easy:"سهل",medium:"متوسط",hard:"صعب"},none:"لا توجد بيانات"},
+ finalLoad:"أرسم الشكل النهائي للجهاز مع القطع المركبة فيه…",finalRegen:"صورة جديدة",finalDl:"تنزيل الصورة",finalNote:"الشكل النهائي المتوقع للجهاز بعد التركيب، والقطع مركبة في أماكنها. صورة توضيحية مولّدة، الشكل الفعلي قد يختلف شوي.",finalFail:"توليد الصور بالذكاء الاصطناعي مو متاح على خطة Gemini المجانية (حصتها صفر)، فهذا مجسم ثلاثي الأبعاد بشكل جهازك والقطع المركبة فيه:",finalComps:"القطع المركبة فيه",faceN:{front:"أمام",back:"خلف",left:"يسار",right:"يمين",top:"أعلى",bottom:"أسفل"},lvl:{easy:"سهل",medium:"متوسط",hard:"صعب"},none:"لا توجد بيانات"},
 en:{title:"Describe a gadget",sub:"What to buy, the breadboard build, the board, the code and the case.",ph:"e.g. a two-wheel robot car that turns away from obstacles",go:"Build my project",busy:"Working…",ex:"Or start from an idea",
  cats:{all:"All",robots:"Robots",home:"Home",wear:"Wearables",games:"Games",learn:"Learning basics",models:"Models & engineering"},
  tabs:{final:"Final look",parts:"Parts",wiring:"Wiring",board:"Board",code:"Code",case:"3D case"},
@@ -198,7 +198,7 @@ en:{title:"Describe a gadget",sub:"What to buy, the breadboard build, the board,
  hint:"Drag to rotate",proj:"My projects",offl:"Open any ready-made project below: parts, wiring, code and 3D model.",ready:"Ready-made models",load:["Reading your idea…","Picking parts and board…","Writing the code…","Designing the case…"],
  err:"Couldn't build the project. Try again or simplify the description.",nosample:"This needs the page to be opened from the Claude app.",
  disc:"AI-generated project: check voltages, wiring and pin numbers against each part's datasheet before powering up. Prices are approximate.",
- finalLoad:"Drawing the finished gadget with its components mounted…",finalRegen:"New image",finalDl:"Download image",finalNote:"Expected final look after assembly, components mounted in place. AI illustration; the real build may differ slightly.",finalFail:"Couldn't generate the image now — here is an assembled 3D preview with components in place:",finalComps:"Mounted components",faceN:{front:"Front",back:"Back",left:"Left",right:"Right",top:"Top",bottom:"Bottom"},lvl:{easy:"Easy",medium:"Medium",hard:"Hard"},none:"No data"}
+ finalLoad:"Drawing the finished gadget with its components mounted…",finalRegen:"New image",finalDl:"Download image",finalNote:"Expected final look after assembly, components mounted in place. AI illustration; the real build may differ slightly.",finalFail:"AI image generation is not available on the free Gemini plan (zero quota) — here is a 3D model shaped like your device with components in place:",finalComps:"Mounted components",faceN:{front:"Front",back:"Back",left:"Left",right:"Right",top:"Top",bottom:"Bottom"},lvl:{easy:"Easy",medium:"Medium",hard:"Hard"},none:"No data"}
 };
 var EX=[
  {c:"robots",ar:"سيارة روبوت بعجلتين تبتعد عن العوائق",en:"Two-wheel robot car that avoids obstacles"},
@@ -428,36 +428,121 @@ function compLabel(text,colorHex){
   return sp;
 }
 
+function deviceKind(d){
+  var t=(str(d.title)+" "+str(d.summary)+" "+str(d.id)+" "+compList(d).join(" ")).toLowerCase();
+  if(d.model&&["car","line","plant","thermo","ring","react","blink","wind"].indexOf(d.model)>=0&&d.id===d.model)return d.model;
+  if(/سوار|band|bracelet/.test(t))return "band";
+  if(/ساعة|watch|سقوط|fall|خطوات|step|معصم|wrist/.test(t))return "watch";
+  if(/خاتم|ring/.test(t))return "ring";
+  if(/ذراع|arm|servo.*grip|قابض/.test(t))return "arm";
+  if(/سيارة|روبوت|robot|car|عوائق|obstacle|خط|line/.test(t))return /خط|line/.test(t)?"line":"car";
+  if(/نبات|plant|سقي|watering|تربة|soil/.test(t))return "plant";
+  if(/طقس|weather|حرارة|رطوبة|thermo|humidity/.test(t))return "thermo";
+  if(/باب|door|إنذار|alarm/.test(t))return "door";
+  if(/نرد|dice/.test(t))return "dice";
+  if(/ذاكرة|memory|simon|ألوان/.test(t))return "simon";
+  if(/لعبة|game|ردة الفعل|reaction/.test(t))return "react";
+  if(/جسر|bridge|حمل|load/.test(t))return "bridge";
+  if(/رافعة|crane|ونش/.test(t))return "crane";
+  if(/توربين|رياح|wind|turbine/.test(t))return "wind";
+  if(/بازر|نغمات|buzzer|tone|موسيقى/.test(t))return "tones";
+  if(/سطوع|dimmer|led/.test(t))return "blink";
+  return "box";
+}
+function buildDevice(kind,d){
+  var g=new THREE.Group(),h=Math.PI/2;
+  if(["car","line","plant","thermo","ring","react","blink","wind"].indexOf(kind)>=0)return buildModel(kind);
+  if(kind==="watch"||kind==="band"){
+    /* strap: flattened torus arc look via two curved segments approximated by torus */
+    var strap=tr(34,7,0x39424d,0,0,0,0);strap.scale.set(.82,1.15,.55);g.add(strap);
+    g.add(bx(46,54,14,0x20252b,0,34,0));                 /* watch body */
+    g.add(bx(38,46,2,0x0b1a22,0,34,7.5,glow(0x0a3a4a))); /* screen */
+    g.add(bx(24,5,1,0x4fe3c1,0,44,8.8,glow(0x4fe3c1)));
+    g.add(bx(16,5,1,0xffb454,0,34,8.8,glow(0xffb454)));
+    g.add(sp(4,0xff4d4d,0,24,8.8));                      /* alert dot */
+    g.add(cy(4,6,0x9aa6b2,25,42,0,0,h));                 /* crown */
+    g.add(bx(30,3,10,0x1e8a4c,0,34,-8));                 /* board inside back */
+    g.add(cy(6,4,0x15181c,-12,18,-8,h,0));               /* sensor */
+    return g;
+  }
+  if(kind==="arm"){
+    g.add(cy(26,8,0x39424d,0,-34,0));g.add(cy(10,16,0x20252b,0,-24,0));
+    var a1=bx(12,52,12,0xf2b705,10,-2,0);a1.rotation.z=-.5;g.add(a1);
+    g.add(sp(9,0x20252b,23,20,0));
+    var a2=bx(10,44,10,0xe07a2f,40,32,0);a2.rotation.z=1.0;g.add(a2);
+    g.add(bx(4,20,4,0x9aa6b2,58,22,7));g.add(bx(4,20,4,0x9aa6b2,58,22,-7)); /* gripper */
+    g.add(bx(30,3,22,0x1e8a4c,-24,-28,0));
+    return g;
+  }
+  if(kind==="door"){
+    g.add(bx(56,96,6,0x8a5a33,-16,0,0));                 /* door */
+    g.add(bx(6,96,8,0xe8dcc3,16,0,0));                   /* frame */
+    g.add(sp(4,0xd9b26f,2,0,6));                         /* knob */
+    g.add(bx(10,16,5,0x20252b,9,30,6));g.add(bx(10,16,5,0xe5484d,20,30,6)); /* reed+magnet */
+    g.add(bx(26,18,8,0x39424d,-30,34,7));g.add(sp(3,0xff4d4d,-30,34,12));   /* alarm box */
+    return g;
+  }
+  if(kind==="dice"){
+    g.add(bx(52,52,52,0xf5f2ea));
+    [[-13,13],[13,13],[0,0],[-13,-13],[13,-13]].forEach(function(p){g.add(cy(6,2,0xe5484d,p[0],p[1],26.5,h,0,glow(0xe5484d)))});
+    g.add(bx(34,3,24,0x1e8a4c,0,-30,0));
+    return g;
+  }
+  if(kind==="simon"){
+    g.add(cy(42,12,0x20252b,0,0,0));
+    [[-18,18,0xff4d4d],[18,18,0xffd24d],[-18,-18,0x4d8bff],[18,-18,0x4dff88]].forEach(function(a){
+      g.add(bx(28,5,28,a[2],a[0],7,a[1],glow(a[2])))});
+    g.add(cy(9,6,0xf5f2ea,0,8,0));
+    return g;
+  }
+  if(kind==="bridge"){
+    g.add(bx(120,6,34,0x9aa6b2,0,10,0));                 /* deck */
+    g.add(bx(14,44,30,0xe8dcc3,-48,-14,0));g.add(bx(14,44,30,0xe8dcc3,48,-14,0));
+    [-48,48].forEach(function(x){g.add(bx(6,52,6,0x39424d,x,34,-13));g.add(bx(6,52,6,0x39424d,x,34,13))});
+    var c1=bx(104,2,2,0x20252b,0,40,-13);c1.rotation.z=.18;g.add(c1);
+    var c2=bx(104,2,2,0x20252b,0,40,13);c2.rotation.z=.18;g.add(c2);
+    g.add(bx(30,4,20,0x1e8a4c,0,3,0));                   /* load cell board */
+    g.add(sp(3.5,0xff4d4d,34,16,0));
+    return g;
+  }
+  if(kind==="crane"){
+    g.add(bx(64,6,44,0x39424d,0,-40,0));
+    g.add(bx(10,84,10,0xf2b705,-18,2,0));                /* mast */
+    g.add(bx(96,8,10,0xf2b705,18,46,0));                 /* jib */
+    g.add(bx(24,18,16,0x20252b,-34,40,0));               /* counterweight/cab */
+    g.add(cy(1.2,44,0x20252b,56,20,0));                  /* cable */
+    g.add(bx(12,10,12,0xe07a2f,56,-4,0));                /* hook load */
+    g.add(bx(28,3,20,0x1e8a4c,10,-35,0));
+    return g;
+  }
+  if(kind==="tones"){
+    g.add(bx(84,10,54,0xf2f2ee));
+    [0xff4d4d,0xffd24d,0x4dff88,0x4d8bff].forEach(function(c,i){g.add(cy(8,6,c,-30+i*20,8,10,0,0,glow(c)))});
+    g.add(cy(13,8,0x20252b,0,9,-16));g.add(cy(8,2,0x39424d,0,13.5,-16)); /* buzzer */
+    return g;
+  }
+  /* generic enclosure, components on lid in a row */
+  var s=caseSpec(d),W=Math.max(s.w,60),D=Math.max(s.d,45),H=Math.max(s.h,25);
+  g.add(bx(W,H,D,0xe8dcc3));g.add(bx(W*.92,3,D*.92,0xcbb27f,0,H/2+1,0));
+  g.add(bx(W*.5,2.5,D*.42,0x1e8a4c,0,H/2+4,0));
+  g.add(bx(W*.36,3,D*.3,0x0b1a22,0,H/2+7,0,glow(0x0a3a4a)));
+  return g;
+}
 function buildAssembled(d){
-  var s=caseSpec(d),g=new THREE.Group();
-  var W=Math.max(s.w,60),D=Math.max(s.d,45),H=Math.max(s.h,25);
-  var body=bx(W,H,D,0xe8dcc3,0,0,0);g.add(body);
-  g.add(new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(W,H,D)),new THREE.LineBasicMaterial({color:0x9a6b1f})));
-  g.add(bx(W*.92,3,D*.92,0xcbb27f,0,H/2+1,0)); /* lid */
-  var comps=compList(d),n=Math.max(comps.length,1);
+  var kind=deviceKind(d),g=buildDevice(kind,d);
+  var comps=compList(d).slice(0,6);
+  var bs=new THREE.Box3().setFromObject(g).getBoundingSphere(new THREE.Sphere());
+  var R=Math.max(bs.radius,40),cx=bs.center.x,cy2=bs.center.y;
   comps.forEach(function(name,i){
-    var col=parseInt(COMP_COLORS[i%COMP_COLORS.length].slice(1),16);
-    var cols=Math.ceil(Math.sqrt(n)),row=Math.floor(i/cols),colI=i%cols;
-    var x=(cols===1?0:(colI/(cols-1)-.5)*W*.72);
-    var z=(Math.ceil(n/cols)===1?0:(row/(Math.ceil(n/cols)-1)-.5)*D*.6);
-    var low=name.toLowerCase(),m;
-    if(/wheel|motor|servo|محرك|عجل/.test(low)){m=cy(Math.min(W,D)*.16,7,0x15181c,x,-H/2+4,D/2+3,Math.PI/2,0)}
-    else if(/oled|lcd|screen|display|شاش/.test(low)){m=bx(W*.42,3,D*.34,0x0b1a22,x,H/2+4,z,glow(0x0a3a4a))}
-    else if(/led|ضوء/.test(low)){m=sp(4.5,col,x,H/2+7,z)}
-    else if(/button|زر/.test(low)){m=cy(6,5,col,x,H/2+5,z,0,0)}
-    else if(/sensor|hc-sr04|dht|حساس|مستشعر/.test(low)){m=bx(16,9,5,col,x,H*.15,D/2+3)}
-    else if(/battery|18650|lipo|بطار/.test(low)){m=cy(7,26,col,x,H/2+8,z,0,Math.PI/2)}
-    else if(/arduino|esp32|pico|xiao|board|بورد/.test(low)){m=bx(W*.5,2.5,D*.42,0x1e8a4c,x,H/2+3.5,z)}
-    else{m=bx(15,8,11,col,x,H/2+6,z)}
-    g.add(m);
+    var side=i%2===0?-1:1,row=Math.floor(i/2);
+    var lx=cx+side*(R+34),ly=cy2+R*.75-row*(R*.62);
     var lb=compLabel(name,COMP_COLORS[i%COMP_COLORS.length]);
-    lb.position.set(m.position.x,m.position.y+15+(i%3)*8,m.position.z+8);g.add(lb);
-  });
-  /* holes on front face */
-  s.holes.forEach(function(h){
-    if(h.side!=="front")return;
-    var m=new THREE.Mesh(new THREE.CircleGeometry(h.dia/2,24),new THREE.MeshBasicMaterial({color:0x2e2118,side:THREE.DoubleSide}));
-    m.position.set(h.x,h.y,D/2+.4);g.add(m);
+    lb.scale.set(38,7.1,1);lb.position.set(lx,ly,bs.center.z+R*.4);g.add(lb);
+    var pts=[new THREE.Vector3(cx+side*R*.45,cy2+(row-1)*R*.3,bs.center.z+R*.35),
+             new THREE.Vector3(lx-side*20,ly,bs.center.z+R*.4)];
+    g.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts),
+      new THREE.LineBasicMaterial({color:parseInt(COMP_COLORS[i%COMP_COLORS.length].slice(1),16)})));
+    g.add(sp(2.2,parseInt(COMP_COLORS[i%COMP_COLORS.length].slice(1),16),pts[0].x,pts[0].y,pts[0].z));
   });
   return g;
 }
